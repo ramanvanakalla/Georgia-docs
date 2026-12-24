@@ -275,7 +275,7 @@ async function sync(){if(!EKEY||!D.sync)return;const {url,key}=D.sync,H={apikey:
   catch(_){SYNC='off';}
   if($('#v-money').classList.contains('on'))renderMoney(true);}
 async function saveExp(o){o.ts=Date.now();applyEvt(o);LS.set('gd-exp',EXP);OUT.push(await encEvt(o));LS.set('gd-out',OUT);renderMoney();sync();}
-let MSUB='log', EDIT=null;
+let MSUB='log', EDIT=null, MODE='spend';
 function whoAmI(){return LS.get('gd-who',null)}
 function renderMoney(keepForm){const v=$('#v-money');
   if(keepForm&&v.querySelector('input:focus'))return; // don't disturb typing
@@ -289,20 +289,30 @@ function renderMoney(keepForm){const v=$('#v-money');
   const last=LS.get('gd-synced',0), st=SYNC==='ok'?`<span class="sync ok">● Synced</span>`:`<span class="sync">● ${OUT.length?OUT.length+' waiting to sync · ':''}${last?'last synced '+new Date(last).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'offline'}</span>`;
   let h=`<div class="sub">${[['log','Spend log'],['sum','Summary']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
   if(!who){h+=`<div class="card" style="margin-top:16px"><b>Whose phone is this?</b><p class="muted small">So new expenses default to the right person.</p><div class="row"><button class="btn" data-who="Raman">Raman</button><button class="btn" data-who="Pranuthi">Pranuthi</button></div></div>`;v.innerHTML=h;return;}
-  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div><div class="soft"><div class="small muted">Cash on hand</div><div class="big" style="font-size:22px">$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</div><div class="small muted">worth ≈ ${inr(cashVal)}${fxRate?` · your rate $1 = ${fxRate.toFixed(2)} ₾`:''}</div></div></div>
-  ${list.length?'':`<div class="card"><b>How to track cash</b><ol style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Log the dollars you carry: <b>Cash in · 800 USD</b>.</li><li>When you change money: <b>Exchange · 650 USD → received GEL</b>.</li><li>Log spends as usual; mark <b>Cash</b> or <b>Card</b>. Cash spends come off the right wallet.</li><li>ATM withdrawal: <b>Cash in · GEL</b>.</li></ol></div>`}<div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
-  if(MSUB==='log'){const e=EDIT||{id:null,date:geoDate(),amt:'',cur:'GEL',cat:'Food',pay:'Card',by:who,note:''};
-    h+=`<div class="card"><b>${EDIT?'Edit expense':'Add expense'}</b>
-     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span id="m-amtl">${e.cat==='Exchange'?'Gave':e.cat==='Cash in'?'Amount added':'Amount'}</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label>
-       <label class="f"><span>Currency</span><select id="m-cur">${['GEL','INR','USD'].map(c=>`<option${e.cur===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
-     <div class="row" style="margin-top:8px"><label class="f"><span>Category</span><select id="m-cat">${CATS.map(c=>`<option${e.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
-       <label class="f"><span>Date</span><input id="m-date" type="date" value="${esc(e.date)}"></label></div>
-     <div class="row" id="m-xrow" style="margin-top:8px;${e.cat==='Exchange'?'':'display:none'}"><label class="f" style="flex:2"><span>Received</span><input id="m-ramt" inputmode="decimal" value="${esc(e.ramt||'')}" placeholder="0"></label>
-       <label class="f"><span>In</span><select id="m-rcur">${['GEL','USD'].map(c=>`<option${(e.rcur||'GEL')===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
-     <div class="row" id="m-prow" style="margin-top:8px;${NONSPEND(e.cat)?'display:none':''}"><div class="f"><span>Paid with</span><div class="seg" id="m-pay">${['Cash','Card'].map(p=>`<button type="button" aria-pressed="${e.pay===p}">${p}</button>`).join('')}</div></div>
-       <div class="f"><span>Paid by</span><div class="seg" id="m-by">${['Raman','Pranuthi'].map(p=>`<button type="button" aria-pressed="${e.by===p}">${p}</button>`).join('')}</div></div></div>
-     <label class="f" style="margin-top:8px"><span>Note</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. khinkali at Pasanauri"></label>
-     <div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':'Add'}</button>${EDIT?`<button class="btn ghost" data-act="cancel">Cancel</button><button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}</div></div>`;
+  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div>
+   <div class="soft"><div class="small muted">Cash on hand</div><div class="big" style="font-size:22px">$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</div><div class="small muted">worth ≈ ${inr(cashVal)}${fxRate?` · your rate $1 = ${fxRate.toFixed(2)} ₾`:''}</div>
+   <div class="row" style="margin-top:10px"><button class="btn ghost" style="min-height:40px;flex:1;padding:0 10px;background:var(--bg);border:1px solid var(--line)" data-act="m-cashin">＋ Add cash</button><button class="btn ghost" style="min-height:40px;flex:1;padding:0 10px;background:var(--bg);border:1px solid var(--line)" data-act="m-exch">⇄ Exchange</button></div></div></div>
+   <div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
+  if(MSUB==='log'){
+    const kind=EDIT?(EDIT.cat==='Cash in'?'cashin':EDIT.cat==='Exchange'?'exch':'spend'):MODE;
+    const e=EDIT||{id:null,date:geoDate(),amt:'',cur:kind==='spend'?'GEL':'USD',cat:'Food',pay:'Card',by:who,note:'',ramt:'',rcur:'GEL'};
+    const curSel=(id,val,opts)=>`<select id="${id}">${opts.map(c=>`<option${val===c?' selected':''}>${c}</option>`).join('')}</select>`;
+    const seg=(id,val,opts)=>`<div class="seg" id="${id}">${opts.map(p=>`<button type="button" aria-pressed="${val===p}">${p}</button>`).join('')}</div>`;
+    const foot=`<div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':kind==='spend'?'Add':kind==='cashin'?'Add cash':'Save exchange'}</button>${EDIT?`<button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}${EDIT||kind!=='spend'?`<button class="btn ghost" data-act="cancel">Cancel</button>`:''}</div>`;
+    const dateBy=`<div class="row" style="margin-top:8px"><label class="f"><span>Date</span><input id="m-date" type="date" value="${esc(e.date)}"></label><div class="f"><span>${kind==='spend'?'Paid by':'Who'}</span>${seg('m-by',e.by,['Raman','Pranuthi'])}</div></div>`;
+    if(kind==='spend') h+=`<div class="card" data-kind="spend"><b>${EDIT?'Edit expense':'Add expense'}</b>
+     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label><label class="f"><span>Currency</span>${curSel('m-cur',e.cur,['GEL','INR','USD'])}</label></div>
+     <div class="row" style="margin-top:8px"><label class="f"><span>Category</span>${curSel('m-cat',e.cat,CATS.filter(c=>!NONSPEND(c)))}</label><div class="f"><span>Paid with</span>${seg('m-pay',e.pay,['Cash','Card'])}</div></div>
+     ${dateBy}<label class="f" style="margin-top:8px"><span>Note</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. khinkali at Pasanauri"></label>${foot}</div>`;
+    if(kind==='cashin') h+=`<div class="card" data-kind="cashin" style="border-color:var(--wine)"><b>${EDIT?'Edit cash added':'Add cash'}</b>
+     <p class="soft small" style="margin:8px 0">Use this when cash comes <b>into</b> your wallet: the dollars you bring from India, or an ATM withdrawal in Georgia. It isn't counted as spending.</p>
+     <div class="row"><label class="f" style="flex:2"><span>Amount added</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="e.g. 800"></label><label class="f"><span>Currency</span>${curSel('m-cur',e.cur,['USD','GEL','INR'])}</label></div>
+     ${dateBy}<label class="f" style="margin-top:8px"><span>Source</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. Orient Exchange, Bengaluru / ATM Cartu"></label>${foot}</div>`;
+    if(kind==='exch') h+=`<div class="card" data-kind="exch" style="border-color:var(--wine)"><b>${EDIT?'Edit exchange':'Exchange money'}</b>
+     <p class="soft small" style="margin:8px 0">Use this when you change dollars to lari at an exchange office. Enter what you <b>gave</b> and what you actually <b>received</b>. It moves money between your wallets, isn't counted as spending, and the app learns your real rate.</p>
+     <div class="row"><label class="f" style="flex:2"><span>Gave</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="e.g. 650"></label><label class="f"><span>Currency</span>${curSel('m-cur',e.cur,['USD','GEL','INR'])}</label></div>
+     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Received</span><input id="m-ramt" inputmode="decimal" value="${esc(e.ramt||'')}" placeholder="e.g. 1716"></label><label class="f"><span>Currency</span>${curSel('m-rcur',e.rcur||'GEL',['GEL','USD'])}</label></div>
+     ${dateBy}<label class="f" style="margin-top:8px"><span>Where</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. Rico exchange, Rustaveli"></label>${foot}</div>`;
     let lastDay='';h+=list.map(x=>{const d=x.date!==lastDay?`<h3 style="font-size:15px;margin:16px 0 0" class="muted">${new Date(x.date+'T12:00').toDateString().slice(0,10)}</h3>`:'';lastDay=x.date;
       return d+`<div class="exp"><button data-edit="${x.id}"><b>${esc(x.note||x.cat)}</b><small>${esc(x.cat)} · ${esc(x.pay)} · ${esc(x.by)}</small></button><div class="amt">${x.cat==='Exchange'?`${x.amt} ${x.cur} → ${x.ramt} ${x.rcur}`:(x.cat==='Cash in'?'+':'')+x.amt+' '+x.cur}<div class="small muted" style="font-weight:400">${x.cat==='Exchange'?'rate '+(x.ramt/x.amt).toFixed(2):x.cur==='INR'?gel(toGEL(x.amt,x.cur)):inr(toGEL(x.amt,x.cur))}</div></div></div>`}).join('')||'<p class="muted">No expenses yet.</p>';}
   if(MSUB==='sum'){const by=(k)=>{const m={};spend.forEach(x=>{m[x[k]]=(m[x[k]]||0)+toGEL(x.amt,x.cur)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -333,21 +343,22 @@ document.addEventListener('click',async e=>{const t=e.target;
   const ed=t.closest('[data-edit]');if(ed){EDIT={...EXP.rows[ed.dataset.edit]};renderMoney();scrollTo(0,0);return;}
   const a=t.closest('[data-act]');if(a){const act=a.dataset.act;
     if(act==='sync'){SYNC='';renderMoney();sync();}
-    if(act==='cancel'){EDIT=null;renderMoney();}
-    if(act==='del'&&EDIT&&confirm('Delete this expense on both phones?')){const o={...EDIT,del:true};EDIT=null;await saveExp(o);}
-    if(act==='save'){const amt=parseFloat(($('#m-amt').value||'').replace(',','.'));if(!(amt>0)){$('#m-amt').focus();return;}
-      const o={id:EDIT?.id||crypto.randomUUID(),t:EDIT?.t||new Date().toISOString(),date:$('#m-date').value||geoDate(),amt:Math.round(amt*100)/100,cur:$('#m-cur').value,cat:$('#m-cat').value,pay:readSeg('m-pay')||'Card',by:readSeg('m-by')||whoAmI(),note:$('#m-note').value.trim()};
-      if(NONSPEND(o.cat))o.pay='Cash';
-      if(o.cat==='Exchange'){const ra=parseFloat(($('#m-ramt').value||'').replace(',','.'));if(!(ra>0)){$('#m-ramt').focus();return;}o.ramt=Math.round(ra*100)/100;o.rcur=$('#m-rcur').value;
+    if(act==='cancel'){EDIT=null;MODE='spend';renderMoney();}
+    if(act==='m-cashin'||act==='m-exch'){EDIT=null;MODE=act==='m-cashin'?'cashin':'exch';MSUB='log';renderMoney();setTimeout(()=>$('#m-amt')?.focus(),50);}
+    if(act==='del'&&EDIT&&confirm('Delete this entry on both phones?')){const o={...EDIT,del:true};EDIT=null;MODE='spend';await saveExp(o);}
+    if(act==='save'){const card=a.closest('[data-kind]'),kind=card.dataset.kind;const amt=parseFloat(($('#m-amt').value||'').replace(',','.'));if(!(amt>0)){$('#m-amt').focus();return;}
+      const o={id:EDIT?.id||crypto.randomUUID(),t:EDIT?.t||new Date().toISOString(),date:$('#m-date').value||geoDate(),amt:Math.round(amt*100)/100,cur:$('#m-cur').value,
+        cat:kind==='cashin'?'Cash in':kind==='exch'?'Exchange':$('#m-cat').value,pay:kind==='spend'?(readSeg('m-pay')||'Card'):'Cash',by:readSeg('m-by')||whoAmI(),note:$('#m-note').value.trim()};
+      if(kind==='exch'){const ra=parseFloat(($('#m-ramt').value||'').replace(',','.'));if(!(ra>0)){$('#m-ramt').focus();return;}o.ramt=Math.round(ra*100)/100;o.rcur=$('#m-rcur').value;
         if(o.cur==='USD'&&o.rcur==='GEL'){const r=rates();r.usd=Math.round(o.ramt/o.amt*1000)/1000;LS.set('gd-rates',r);}}
-      EDIT=null;await saveExp(o);}
+      EDIT=null;MODE='spend';await saveExp(o);}
     if(act==='lock'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();}
   }});
 document.addEventListener('change',e=>{const c=e.target.closest('input[data-store]');if(c){const s=LS.get(c.dataset.store,{});s[c.dataset.id]=c.checked;LS.set(c.dataset.store,s);
   if($('#v-guide').classList.contains('on'))renderGuide(); }});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='r-inr'||id==='r-usd'){const r=rates();const v=parseFloat(e.target.value);if(v>0){r[id==='r-inr'?'inr':'usd']=v;LS.set('gd-rates',r);}}});
-document.addEventListener('change',e=>{if(e.target.id==='m-cat'){const c=e.target.value;$('#m-xrow').style.display=c==='Exchange'?'':'none';$('#m-prow').style.display=NONSPEND(c)?'none':'';$('#m-amtl').textContent=c==='Exchange'?'Gave':c==='Cash in'?'Amount added':'Amount';if(c==='Exchange'||c==='Cash in')$('#m-cur').value='USD';}});
+
 
 /* ---------- unlock ---------- */
 async function unlock(pass,remember){$('#err').textContent='Unlocking…';
