@@ -258,7 +258,8 @@ function hideShow(fromPop){if(!$('#show').classList.contains('on'))return;$('#sh
 window.addEventListener('popstate',()=>{closeDoc(true);hideShow(true);});
 
 /* ---------- money + sync ---------- */
-const CATS=['Food','Transport','Stay','Activities','Shopping','Cash in','Other'];
+const CATS=['Food','Transport','Stay','Activities','Shopping','Other','Cash in','Exchange'];
+const NONSPEND=c=>c==='Cash in'||c==='Exchange';
 let EKEY=null, EXP=LS.get('gd-exp',{rows:{},seq:0}), OUT=LS.get('gd-out',[]), SYNC='';
 const rates=()=>LS.get('gd-rates',{inr:35.7,usd:2.65}); // 1 GEL = inr ₹ ; 1 USD = usd GEL
 const toGEL=(a,c)=>{const r=rates();return c==='GEL'?a:c==='USD'?a*r.usd:a/r.inr};
@@ -280,24 +281,30 @@ function renderMoney(keepForm){const v=$('#v-money');
   if(keepForm&&v.querySelector('input:focus'))return; // don't disturb typing
   const who=whoAmI(), r=rates();
   const list=Object.values(EXP.rows).filter(x=>!x.del).sort((a,b)=>(b.date+b.t).localeCompare(a.date+a.t));
-  const spend=list.filter(x=>x.cat!=='Cash in'), cashIn=list.filter(x=>x.cat==='Cash in');
-  const tot=spend.reduce((s,x)=>s+toGEL(x.amt,x.cur),0), cashLeft=cashIn.reduce((s,x)=>s+toGEL(x.amt,x.cur),0)-spend.filter(x=>x.pay==='Cash').reduce((s,x)=>s+toGEL(x.amt,x.cur),0);
+  const spend=list.filter(x=>!NONSPEND(x.cat));
+  const W={USD:0,GEL:0,INR:0};
+  list.forEach(x=>{if(x.cat==='Cash in')W[x.cur]+=x.amt;else if(x.cat==='Exchange'){W[x.cur]-=x.amt;W[x.rcur||'GEL']+=(x.ramt||0);}else if(x.pay==='Cash')W[x.cur]-=x.amt;});
+  const tot=spend.reduce((s,x)=>s+toGEL(x.amt,x.cur),0), cashVal=toGEL(W.USD,'USD')+W.GEL;
+  const fx=list.filter(x=>x.cat==='Exchange'&&x.ramt>0), fxRate=fx.length?fx.reduce((s,x)=>s+x.ramt,0)/fx.reduce((s,x)=>s+x.amt,0):0;
   const last=LS.get('gd-synced',0), st=SYNC==='ok'?`<span class="sync ok">● Synced</span>`:`<span class="sync">● ${OUT.length?OUT.length+' waiting to sync · ':''}${last?'last synced '+new Date(last).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'offline'}</span>`;
   let h=`<div class="sub">${[['log','Spend log'],['sum','Summary'],['conv','Converter']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
   if(!who){h+=`<div class="card" style="margin-top:16px"><b>Whose phone is this?</b><p class="muted small">So new expenses default to the right person.</p><div class="row"><button class="btn" data-who="Raman">Raman</button><button class="btn" data-who="Pranuthi">Pranuthi</button></div></div>`;v.innerHTML=h;return;}
-  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div><div class="soft"><div class="small muted">Cash left</div><div class="big">${gel(cashLeft)}</div><div class="small muted">add exchanges as "Cash in"</div></div></div><div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
+  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div><div class="soft"><div class="small muted">Cash on hand</div><div class="big" style="font-size:22px">$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</div><div class="small muted">worth ≈ ${inr(cashVal)}${fxRate?` · your rate $1 = ${fxRate.toFixed(2)} ₾`:''}</div></div></div>
+  ${list.length?'':`<div class="card"><b>How to track cash</b><ol style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Log the dollars you carry: <b>Cash in · 800 USD</b>.</li><li>When you change money: <b>Exchange · 650 USD → received GEL</b>.</li><li>Log spends as usual; mark <b>Cash</b> or <b>Card</b>. Cash spends come off the right wallet.</li><li>ATM withdrawal: <b>Cash in · GEL</b>.</li></ol></div>`}<div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
   if(MSUB==='log'){const e=EDIT||{id:null,date:geoDate(),amt:'',cur:'GEL',cat:'Food',pay:'Card',by:who,note:''};
     h+=`<div class="card"><b>${EDIT?'Edit expense':'Add expense'}</b>
-     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label>
+     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span id="m-amtl">${e.cat==='Exchange'?'Gave':e.cat==='Cash in'?'Amount added':'Amount'}</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label>
        <label class="f"><span>Currency</span><select id="m-cur">${['GEL','INR','USD'].map(c=>`<option${e.cur===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
      <div class="row" style="margin-top:8px"><label class="f"><span>Category</span><select id="m-cat">${CATS.map(c=>`<option${e.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
        <label class="f"><span>Date</span><input id="m-date" type="date" value="${esc(e.date)}"></label></div>
-     <div class="row" style="margin-top:8px"><div class="f"><span>Paid with</span><div class="seg" id="m-pay">${['Cash','Card'].map(p=>`<button type="button" aria-pressed="${e.pay===p}">${p}</button>`).join('')}</div></div>
+     <div class="row" id="m-xrow" style="margin-top:8px;${e.cat==='Exchange'?'':'display:none'}"><label class="f" style="flex:2"><span>Received</span><input id="m-ramt" inputmode="decimal" value="${esc(e.ramt||'')}" placeholder="0"></label>
+       <label class="f"><span>In</span><select id="m-rcur">${['GEL','USD'].map(c=>`<option${(e.rcur||'GEL')===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
+     <div class="row" id="m-prow" style="margin-top:8px;${NONSPEND(e.cat)?'display:none':''}"><div class="f"><span>Paid with</span><div class="seg" id="m-pay">${['Cash','Card'].map(p=>`<button type="button" aria-pressed="${e.pay===p}">${p}</button>`).join('')}</div></div>
        <div class="f"><span>Paid by</span><div class="seg" id="m-by">${['Raman','Pranuthi'].map(p=>`<button type="button" aria-pressed="${e.by===p}">${p}</button>`).join('')}</div></div></div>
      <label class="f" style="margin-top:8px"><span>Note</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. khinkali at Pasanauri"></label>
      <div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':'Add'}</button>${EDIT?`<button class="btn ghost" data-act="cancel">Cancel</button><button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}</div></div>`;
     let lastDay='';h+=list.map(x=>{const d=x.date!==lastDay?`<h3 style="font-size:15px;margin:16px 0 0" class="muted">${new Date(x.date+'T12:00').toDateString().slice(0,10)}</h3>`:'';lastDay=x.date;
-      return d+`<div class="exp"><button data-edit="${x.id}"><b>${esc(x.note||x.cat)}</b><small>${esc(x.cat)} · ${esc(x.pay)} · ${esc(x.by)}</small></button><div class="amt">${x.cat==='Cash in'?'+':''}${x.amt} ${x.cur}<div class="small muted" style="font-weight:400">${x.cur==='INR'?gel(toGEL(x.amt,x.cur)):inr(toGEL(x.amt,x.cur))}</div></div></div>`}).join('')||'<p class="muted">No expenses yet.</p>';}
+      return d+`<div class="exp"><button data-edit="${x.id}"><b>${esc(x.note||x.cat)}</b><small>${esc(x.cat)} · ${esc(x.pay)} · ${esc(x.by)}</small></button><div class="amt">${x.cat==='Exchange'?`${x.amt} ${x.cur} → ${x.ramt} ${x.rcur}`:(x.cat==='Cash in'?'+':'')+x.amt+' '+x.cur}<div class="small muted" style="font-weight:400">${x.cat==='Exchange'?'rate '+(x.ramt/x.amt).toFixed(2):x.cur==='INR'?gel(toGEL(x.amt,x.cur)):inr(toGEL(x.amt,x.cur))}</div></div></div>`}).join('')||'<p class="muted">No expenses yet.</p>';}
   if(MSUB==='sum'){const by=(k)=>{const m={};spend.forEach(x=>{m[x[k]]=(m[x[k]]||0)+toGEL(x.amt,x.cur)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
     const bars=(arr)=>`<div class="bars">${arr.map(([k,g])=>`<div><span>${esc(k)}</span><span>${gel(g)} · ${inr(g)}</span></div><i style="width:${tot?100*g/tot:0}%"></i>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>`;
     const days={};spend.forEach(x=>{days[x.date]=(days[x.date]||0)+toGEL(x.amt,x.cur)});
@@ -332,6 +339,9 @@ document.addEventListener('click',async e=>{const t=e.target;
     if(act==='del'&&EDIT&&confirm('Delete this expense on both phones?')){const o={...EDIT,del:true};EDIT=null;await saveExp(o);}
     if(act==='save'){const amt=parseFloat(($('#m-amt').value||'').replace(',','.'));if(!(amt>0)){$('#m-amt').focus();return;}
       const o={id:EDIT?.id||crypto.randomUUID(),t:EDIT?.t||new Date().toISOString(),date:$('#m-date').value||geoDate(),amt:Math.round(amt*100)/100,cur:$('#m-cur').value,cat:$('#m-cat').value,pay:readSeg('m-pay')||'Card',by:readSeg('m-by')||whoAmI(),note:$('#m-note').value.trim()};
+      if(NONSPEND(o.cat))o.pay='Cash';
+      if(o.cat==='Exchange'){const ra=parseFloat(($('#m-ramt').value||'').replace(',','.'));if(!(ra>0)){$('#m-ramt').focus();return;}o.ramt=Math.round(ra*100)/100;o.rcur=$('#m-rcur').value;
+        if(o.cur==='USD'&&o.rcur==='GEL'){const r=rates();r.usd=Math.round(o.ramt/o.amt*1000)/1000;LS.set('gd-rates',r);}}
       EDIT=null;await saveExp(o);}
     if(act==='lock'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();}
   }});
@@ -341,7 +351,8 @@ document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='c-amt'||id==='c-from'){const a=parseFloat(($('#c-amt').value||'').replace(',','.'));const f=$('#c-from').value;if(!(a>0)){$('#c-out').textContent='—';return;}
     const g=toGEL(a,f);$('#c-out').innerHTML=f==='INR'?gel(g):f==='USD'?`${gel(g)} <span class="muted small">· ${inr(g)}</span>`:inr(g);}
   if(id==='r-inr'||id==='r-usd'){const r=rates();const v=parseFloat(e.target.value);if(v>0){r[id==='r-inr'?'inr':'usd']=v;LS.set('gd-rates',r);}}});
-document.addEventListener('change',e=>{if(e.target.id==='c-from')document.dispatchEvent(new Event('input',{bubbles:true})) ;});
+document.addEventListener('change',e=>{if(e.target.id==='m-cat'){const c=e.target.value;$('#m-xrow').style.display=c==='Exchange'?'':'none';$('#m-prow').style.display=NONSPEND(c)?'none':'';$('#m-amtl').textContent=c==='Exchange'?'Gave':c==='Cash in'?'Amount added':'Amount';if(c==='Exchange'||c==='Cash in')$('#m-cur').value='USD';}
+  if(e.target.id==='c-from')document.dispatchEvent(new Event('input',{bubbles:true})) ;});
 
 /* ---------- unlock ---------- */
 async function unlock(pass,remember){$('#err').textContent='Unlocking…';
