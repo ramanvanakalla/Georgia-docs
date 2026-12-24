@@ -83,6 +83,17 @@ details.stop.skip summary b{text-decoration:line-through;opacity:.7}
 .doc{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px}
 .doc b{display:block}.doc small{display:block;color:var(--mut);font-size:13px}
 .doc em{font-style:normal;font-size:12px;color:var(--wine-t);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
+.dcard{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card);overflow:hidden}
+.dcard .dh{display:flex;gap:12px;align-items:center;padding:12px 14px;width:100%;border:0;background:var(--soft);text-align:left}
+.dcard .dh img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#fff;border:1px solid var(--line)}
+.dcard .dh b{display:block;font-size:16px}.dcard .dh small{color:var(--mut);font-size:12.5px}
+.dcard .dh .open{margin-left:auto;flex:none;background:var(--wine);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;min-height:48px}
+.kv i{font-style:normal;font-size:12px;color:var(--mut);display:block}.kv b{font-size:15.5px;font-weight:600;word-break:break-word}
+.kv .cp{flex:none;font-size:12px;color:var(--wine-t);font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.kv.done .cp{background:var(--wine);color:#fff;border-color:var(--wine)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
 /* viewer */
 #viewer{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}#viewer.on{display:flex}
 #vbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#111;color:#fff}
@@ -149,6 +160,7 @@ details.stop.skip summary b{text-decoration:line-through;opacity:.7}
 </div>
 
 <div id="viewer" role="dialog" aria-modal="true"><div id="vbar"><button type="button" id="vclose" aria-label="Close">✕</button><b id="vtitle"></b><button type="button" class="share" id="vshare">Share</button><button type="button" id="vsave">Save</button></div><div id="vpages"><div id="vinner"></div></div><div id="vzoom"><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div class="show" id="show" role="dialog" aria-modal="true"><button type="button" id="showx" aria-label="Close">✕</button><div id="showbody"></div></div>
 
 <script>
@@ -216,9 +228,15 @@ function renderToday(){const g=G(), today=geoDate(), id=DAYMAP[today]; let h='';
   $('#v-today').innerHTML=h;}
 
 /* ---------- docs + viewer ---------- */
-function renderDocs(){let h=`<div class="quick">${D.quick.map(([k,v])=>`<div><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')}</div>`;
-  D.docs.forEach((s,i)=>{h+=`<h2 class="sec">${esc(s.title)}</h2>`+s.docs.map((d,j)=>`<button type="button" class="doc" data-s="${i}" data-d="${j}"><span><b>${esc(d.name)}</b>${d.sub?`<small>${esc(d.sub)}</small>`:''}</span><em>${d.pages.length} pg</em></button>`).join('')});
+function renderDocs(){let h=`<div class="quick">${D.quick.map(([k,v])=>`<button type="button" class="kv" data-copy="${esc(v)}" style="border:0;background:var(--soft);border-radius:12px;padding:10px 12px"><span><i>${esc(k)}</i><b>${esc(v)}</b></span></button>`).join('')}</div>`;
+  D.docs.forEach((s,i)=>{h+=`<h2 class="sec">${esc(s.title)}</h2>`+s.docs.map((d,j)=>`<div class="dcard">
+   <button type="button" class="dh" data-s="${i}" data-d="${j}" aria-label="Open ${esc(d.name)}"><img alt="" src="data:image/jpeg;base64,${d.pages[0]}"><span><b>${esc(d.name)}</b><small>${d.pages.length} page${d.pages.length>1?'s':''}</small></span><span class="open">Open</span></button>
+   ${(d.details||[]).map(([k,v])=>`<button type="button" class="kv" data-copy="${esc(v)}"><span><i>${esc(k)}</i><b>${esc(v)}</b></span><span class="cp">Copy</span></button>`).join('')||(d.sub?`<div class="kv"><span><b style="font-weight:400" class="muted">${esc(d.sub)}</b></span></div>`:'')}
+  </div>`).join('')});
   $('#v-docs').innerHTML=h;}
+let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1400);}
+async function copyText(v,el){try{await navigator.clipboard.writeText(v)}catch(_){const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove();}
+  toast('Copied: '+v);if(el){el.classList.add('done');const c=el.querySelector('.cp');if(c){c.textContent='Copied';setTimeout(()=>{el.classList.remove('done');c.textContent='Copy'},1500)}}}
 let Z=1,CUR=null;
 function setZoom(z,cx,cy){const v=$('#vpages');z=Math.min(5,Math.max(1,z));const r=v.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
   const fx=(v.scrollLeft+cx)/Z,fy=(v.scrollTop+cy)/Z;Z=z;$('#vinner').style.width=(100*Z)+'%';v.scrollLeft=fx*Z-cx;v.scrollTop=fy*Z-cy;}
@@ -332,7 +350,8 @@ document.addEventListener('click',async e=>{const t=e.target;
   const gd=t.closest('[data-gday]');if(gd){GDAY=gd.dataset.gday;renderGuide();return;}
   const is=t.closest('[data-isub]');if(is){ISUB=is.dataset.isub;renderInfo();return;}
   const ms=t.closest('[data-msub]');if(ms){MSUB=ms.dataset.msub;renderMoney();return;}
-  const doc=t.closest('.doc[data-s]');if(doc){openDoc(D.docs[doc.dataset.s].docs[doc.dataset.d]);return;}
+  const cpy=t.closest('[data-copy]');if(cpy){copyText(cpy.dataset.copy,cpy);return;}
+  const doc=t.closest('.dh[data-s],.doc[data-s]');if(doc){openDoc(D.docs[doc.dataset.s].docs[doc.dataset.d]);return;}
   const pl=t.closest('[data-place]');if(pl){const [n,ka,en]=D.places[pl.dataset.place];show(`<p>Please take us here · გთხოვთ, წაგვიყვანეთ აქ:</p><div class="ka">${esc(ka)}</div><p style="font-size:20px">${esc(en)}</p>`);return;}
   const ph=t.closest('[data-phr]');if(ph){const [en,ka]=D.phrases[ph.dataset.phr];show(`<div class="ka">${esc(ka)}</div><p style="font-size:20px">${esc(en)}</p>`);return;}
   if(t.id==='showx'){hideShow(false);return;}
