@@ -83,15 +83,18 @@ details.stop.skip summary b{text-decoration:line-through;opacity:.7}
 .doc{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px}
 .doc b{display:block}.doc small{display:block;color:var(--mut);font-size:13px}
 .doc em{font-style:normal;font-size:12px;color:var(--wine-t);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
-.dcard{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card);overflow:hidden}
-.dcard .dh{display:flex;gap:12px;align-items:center;padding:12px 14px;width:100%;border:0;background:var(--soft);text-align:left}
-.dcard .dh img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#fff;border:1px solid var(--line)}
-.dcard .dh b{display:block;font-size:16px}.dcard .dh small{color:var(--mut);font-size:12.5px}
-.dcard .dh .open{margin-left:auto;flex:none;background:var(--wine);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
-.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;min-height:48px}
-.kv i{font-style:normal;font-size:12px;color:var(--mut);display:block}.kv b{font-size:15.5px;font-weight:600;word-break:break-word}
-.kv .cp{flex:none;font-size:12px;color:var(--wine-t);font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
-.kv.done .cp{background:var(--wine);color:#fff;border-color:var(--wine)}
+.dcard{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card);padding:10px;box-shadow:0 1px 3px light-dark(rgba(60,20,30,.08),rgba(0,0,0,.4))}
+.dcard .dh{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:2px;min-height:44px}
+.dcard .dh img{width:40px;height:40px;object-fit:cover;object-position:top;border-radius:8px;flex:none;background:#fff;border:1px solid var(--line)}
+.dcard .dh span.t{flex:1;min-width:0}.dcard .dh b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25}.dcard .dh small{color:var(--mut);font-size:12px}
+.dcard .dh .open{flex:none;width:36px;height:36px;border-radius:10px;background:var(--wine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+.kvs{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;gap:6px;margin-top:8px}
+.kv{border:1px solid transparent;background:var(--soft);border-radius:10px;padding:6px 9px;text-align:left;min-height:44px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.kv.w{grid-column:1/-1}
+.kv i{font-style:normal;font-size:11px;color:var(--mut);line-height:1.2}
+.kv b{font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv.done{border-color:var(--wine);background:var(--bg)}
+.hint{font-size:12px;color:var(--mut);margin:-4px 0 6px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 /* viewer */
@@ -228,15 +231,15 @@ function renderToday(){const g=G(), today=geoDate(), id=DAYMAP[today]; let h='';
   $('#v-today').innerHTML=h;}
 
 /* ---------- docs + viewer ---------- */
-function renderDocs(){let h=`<div class="quick">${D.quick.map(([k,v])=>`<button type="button" class="kv" data-copy="${esc(v)}" style="border:0;background:var(--soft);border-radius:12px;padding:10px 12px"><span><i>${esc(k)}</i><b>${esc(v)}</b></span></button>`).join('')}</div>`;
+function renderDocs(){const kv=(k,v)=>`<button type="button" class="kv${String(v).length>20?' w':''}" data-copy="${esc(v)}"><i>${esc(k)}</i><b>${esc(v)}</b></button>`;
+  let h=`<h2 class="sec">Quick numbers</h2><p class="hint">Tap any detail to copy it</p><div class="kvs">${D.quick.map(([k,v])=>kv(k,v)).join('')}</div>`;
   D.docs.forEach((s,i)=>{h+=`<h2 class="sec">${esc(s.title)}</h2>`+s.docs.map((d,j)=>`<div class="dcard">
-   <button type="button" class="dh" data-s="${i}" data-d="${j}" aria-label="Open ${esc(d.name)}"><img alt="" src="data:image/jpeg;base64,${d.pages[0]}"><span><b>${esc(d.name)}</b><small>${d.pages.length} page${d.pages.length>1?'s':''}</small></span><span class="open">Open</span></button>
-   ${(d.details||[]).map(([k,v])=>`<button type="button" class="kv" data-copy="${esc(v)}"><span><i>${esc(k)}</i><b>${esc(v)}</b></span><span class="cp">Copy</span></button>`).join('')||(d.sub?`<div class="kv"><span><b style="font-weight:400" class="muted">${esc(d.sub)}</b></span></div>`:'')}
-  </div>`).join('')});
+   <button type="button" class="dh" data-s="${i}" data-d="${j}" aria-label="Open ${esc(d.name)}"><img alt="" src="data:image/jpeg;base64,${d.pages[0]}"><span class="t"><b>${esc(d.name)}</b><small>${d.pages.length} page${d.pages.length>1?'s':''} · tap to open</small></span><span class="open" aria-hidden="true">↗</span></button>
+   ${(d.details||[]).length?`<div class="kvs">${d.details.map(([k,v])=>kv(k,v)).join('')}</div>`:''}</div>`).join('')});
   $('#v-docs').innerHTML=h;}
 let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1400);}
 async function copyText(v,el){try{await navigator.clipboard.writeText(v)}catch(_){const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove();}
-  toast('Copied: '+v);if(el){el.classList.add('done');const c=el.querySelector('.cp');if(c){c.textContent='Copied';setTimeout(()=>{el.classList.remove('done');c.textContent='Copy'},1500)}}}
+  toast('Copied: '+v);if(el){el.classList.add('done');setTimeout(()=>el.classList.remove('done'),1200)}}
 let Z=1,CUR=null;
 function setZoom(z,cx,cy){const v=$('#vpages');z=Math.min(5,Math.max(1,z));const r=v.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
   const fx=(v.scrollLeft+cx)/Z,fy=(v.scrollTop+cy)/Z;Z=z;$('#vinner').style.width=(100*Z)+'%';v.scrollLeft=fx*Z-cx;v.scrollTop=fy*Z-cy;}
