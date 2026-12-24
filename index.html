@@ -120,6 +120,13 @@ details.stop.skip summary b{text-decoration:line-through;opacity:.7}
 #vzoom button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#111;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 /* money */
 .big{font-size:28px;font-weight:700}
+.mtop{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:14px;background:var(--soft);border-radius:16px;overflow:hidden}
+.mtop>div{padding:12px 14px}.mtop>div+div:not(.mlinks){border-left:1px solid var(--line)}
+.mtop span{display:block;font-size:12px;color:var(--mut)}.mtop b{display:block;font-size:20px;margin:2px 0}.mtop small{font-size:12px;color:var(--mut)}
+.mlinks{grid-column:1/-1;display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 8px!important}
+.mlinks button{border:0;background:none;font-weight:600;color:var(--wine);min-height:40px;padding:0 8px;font-size:14px}
+.mlinks .msync{margin-left:auto;color:var(--mut);font-weight:400;font-size:12px}
+
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .f{display:grid;gap:4px;flex:1;min-width:120px}.f span{font-size:12px;color:var(--mut);font-weight:600}
 .f input,.f select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
@@ -335,6 +342,7 @@ async function sync(){if(!EKEY||!D.sync)return;const {url,key}=D.sync,H={apikey:
 async function saveExp(o){o.ts=Date.now();applyEvt(o);LS.set('gd-exp',EXP);OUT.push(await encEvt(o));LS.set('gd-out',OUT);renderMoney();sync();}
 let MSUB='log', EDIT=null, MODE='spend';
 function whoAmI(){return LS.get('gd-who',null)}
+let FORM=false;
 function renderMoney(keepForm){const v=$('#v-money');
   if(keepForm&&v.querySelector('input:focus'))return; // don't disturb typing
   const who=whoAmI(), r=rates();
@@ -347,18 +355,18 @@ function renderMoney(keepForm){const v=$('#v-money');
   const last=LS.get('gd-synced',0), st=SYNC==='ok'?`<span class="sync ok">● Synced</span>`:`<span class="sync">● ${OUT.length?OUT.length+' waiting to sync · ':''}${last?'last synced '+new Date(last).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'offline'}</span>`;
   let h=`<div class="sub">${[['log','Spend log'],['sum','Summary']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
   if(!who){h+=`<div class="card" style="margin-top:16px"><b>Whose phone is this?</b><p class="muted small">So new expenses default to the right person.</p><div class="row"><button class="btn" data-who="Raman">Raman</button><button class="btn" data-who="Pranuthi">Pranuthi</button></div></div>`;v.innerHTML=h;return;}
-  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div>
-   <div class="soft"><div class="small muted">Cash on hand</div><div class="big" style="font-size:22px">$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</div><div class="small muted">worth ≈ ${inr(cashVal)}${fxRate?` · your rate $1 = ${fxRate.toFixed(2)} ₾`:''}</div>
-   <div class="row" style="margin-top:10px"><button class="btn ghost" style="min-height:40px;flex:1;padding:0 10px;background:var(--bg);border:1px solid var(--line)" data-act="m-cashin">＋ Add cash</button><button class="btn ghost" style="min-height:40px;flex:1;padding:0 10px;background:var(--bg);border:1px solid var(--line)" data-act="m-exch">⇄ Exchange</button></div></div></div>
-   <div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
+  h+=`<div class="mtop"><div><span>Spent</span><b>${gel(tot)}</b><small>${inr(tot)}</small></div>
+   <div><span>Cash on hand</span><b>$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</b><small>≈ ${inr(cashVal)}${fxRate?` · $1 = ${fxRate.toFixed(2)} ₾`:''}</small></div>
+   <div class="mlinks"><button data-act="m-cashin">＋ Add cash</button><button data-act="m-exch">⇄ Exchange</button><button data-act="sync" class="msync" aria-label="Sync now">${st}</button></div></div>`;
   if(MSUB==='log'){
     const kind=EDIT?(EDIT.cat==='Cash in'?'cashin':EDIT.cat==='Exchange'?'exch':'spend'):MODE;
     const e=EDIT||{id:null,date:geoDate(),amt:'',cur:kind==='spend'?'GEL':'USD',cat:'Food',pay:'Card',by:who,note:'',ramt:'',rcur:'GEL'};
     const curSel=(id,val,opts)=>`<select id="${id}">${opts.map(c=>`<option${val===c?' selected':''}>${c}</option>`).join('')}</select>`;
     const seg=(id,val,opts)=>`<div class="seg" id="${id}">${opts.map(p=>`<button type="button" aria-pressed="${val===p}">${p}</button>`).join('')}</div>`;
-    const foot=`<div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':kind==='spend'?'Add':kind==='cashin'?'Add cash':'Save exchange'}</button>${EDIT?`<button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}${EDIT||kind!=='spend'?`<button class="btn ghost" data-act="cancel">Cancel</button>`:''}</div>`;
+    const foot=`<div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':kind==='spend'?'Add':kind==='cashin'?'Add cash':'Save exchange'}</button>${EDIT?`<button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}<button class="btn ghost" data-act="cancel">Cancel</button></div>`;
     const dateBy=`<div class="row" style="margin-top:8px"><label class="f"><span>Date</span><input id="m-date" type="date" value="${esc(e.date)}"></label><div class="f"><span>${kind==='spend'?'Paid by':'Who'}</span>${seg('m-by',e.by,['Raman','Pranuthi'])}</div></div>`;
-    if(kind==='spend') h+=`<div class="card" data-kind="spend"><b>${EDIT?'Edit expense':'Add expense'}</b>
+    if(kind==='spend'&&!EDIT&&!FORM) h+=`<button class="btn" data-act="m-add" style="width:100%;margin:12px 0 4px">＋ Add expense</button>`;
+    else if(kind==='spend') h+=`<div class="card" data-kind="spend"><b>${EDIT?'Edit expense':'Add expense'}</b>
      <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label><label class="f"><span>Currency</span>${curSel('m-cur',e.cur,['GEL','INR','USD'])}</label></div>
      <div class="row" style="margin-top:8px"><label class="f"><span>Category</span>${curSel('m-cat',e.cat,CATS.filter(c=>!NONSPEND(c)))}</label><div class="f"><span>Paid with</span>${seg('m-pay',e.pay,['Cash','Card'])}</div></div>
      ${dateBy}<label class="f" style="margin-top:8px"><span>Note</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. khinkali at Pasanauri"></label>${foot}</div>`;
@@ -405,15 +413,16 @@ document.addEventListener('click',async e=>{const t=e.target;
   const ed=t.closest('[data-edit]');if(ed){EDIT={...EXP.rows[ed.dataset.edit]};renderMoney();scrollTo(0,0);return;}
   const a=t.closest('[data-act]');if(a){const act=a.dataset.act;
     if(act==='sync'){SYNC='';renderMoney();sync();}
-    if(act==='cancel'){EDIT=null;MODE='spend';renderMoney();}
+    if(act==='cancel'){EDIT=null;MODE='spend';FORM=false;renderMoney();}
+    if(act==='m-add'){FORM=true;renderMoney();setTimeout(()=>$('#m-amt')?.focus(),50);}
     if(act==='m-cashin'||act==='m-exch'){EDIT=null;MODE=act==='m-cashin'?'cashin':'exch';MSUB='log';renderMoney();setTimeout(()=>$('#m-amt')?.focus(),50);}
-    if(act==='del'&&EDIT&&confirm('Delete this entry on both phones?')){const o={...EDIT,del:true};EDIT=null;MODE='spend';await saveExp(o);}
+    if(act==='del'&&EDIT&&confirm('Delete this entry on both phones?')){const o={...EDIT,del:true};EDIT=null;MODE='spend';FORM=false;await saveExp(o);}
     if(act==='save'){const card=a.closest('[data-kind]'),kind=card.dataset.kind;const amt=parseFloat(($('#m-amt').value||'').replace(',','.'));if(!(amt>0)){$('#m-amt').focus();return;}
       const o={id:EDIT?.id||crypto.randomUUID(),t:EDIT?.t||new Date().toISOString(),date:$('#m-date').value||geoDate(),amt:Math.round(amt*100)/100,cur:$('#m-cur').value,
         cat:kind==='cashin'?'Cash in':kind==='exch'?'Exchange':$('#m-cat').value,pay:kind==='spend'?(readSeg('m-pay')||'Card'):'Cash',by:readSeg('m-by')||whoAmI(),note:$('#m-note').value.trim()};
       if(kind==='exch'){const ra=parseFloat(($('#m-ramt').value||'').replace(',','.'));if(!(ra>0)){$('#m-ramt').focus();return;}o.ramt=Math.round(ra*100)/100;o.rcur=$('#m-rcur').value;
         if(o.cur==='USD'&&o.rcur==='GEL'){const r=rates();r.usd=Math.round(o.ramt/o.amt*1000)/1000;LS.set('gd-rates',r);}}
-      EDIT=null;MODE='spend';await saveExp(o);}
+      EDIT=null;MODE='spend';FORM=false;await saveExp(o);}
     if(act==='lock'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();}
   }});
 document.addEventListener('change',e=>{const c=e.target.closest('input[data-store]');if(c){const s=LS.get(c.dataset.store,{});s[c.dataset.id]=c.checked;LS.set(c.dataset.store,s);
