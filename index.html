@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Georgia Docs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6b1630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Georgia Docs">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120b0e);--ink:light-dark(#1a1114,#f3ecee);--mut:light-dark(#5e5257,#b9adb2);--wine:#6b1630;--soft:light-dark(#f7eef1,#24141a);--line:light-dark(#eadde2,#33232a)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input{font:inherit}
+header{background:var(--wine);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 14px}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;color:#f2d9e1;font-size:13px}
+#lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;background:var(--wine);color:#fff;text-align:center}
+#lock h1{margin:0 0 6px;font-size:26px}
+#lock p{margin:0 0 20px;color:#f2d9e1;font-size:14px;max-width:22em}
+#lock form{width:100%;max-width:320px;display:grid;gap:10px}
+#lock input[type=password]{width:100%;min-height:50px;border-radius:12px;border:0;padding:0 14px;font-size:18px;text-align:center}
+#lock label{font-size:14px;color:#f2d9e1;display:flex;gap:8px;align-items:center;justify-content:center}
+#lock button{min-height:50px;border:0;border-radius:12px;background:#fff;color:var(--wine);font-weight:700;font-size:17px}
+#err{color:#ffd1dc;min-height:1.4em;font-size:14px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
+main{max-width:900px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 40px)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:16px 0}
+.quick div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.quick i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.quick b{font-size:16px;user-select:all}
+section{scroll-margin-top:64px}
+h2{font-size:20px;margin:24px 0 10px}
+details{border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary b{display:block}summary small{display:block;color:var(--mut);font-size:13px}
+summary em{font-style:normal;font-size:12px;color:var(--wine);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
+details[open] summary{border-bottom:1px solid var(--line);background:var(--soft)}
+.acts{display:flex;gap:8px;padding:10px 8px 0;background:light-dark(#eee,#000)}
+.acts button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);font-weight:600;background:var(--bg);color:var(--ink)}
+.acts .share{background:var(--wine);color:#fff;border-color:var(--wine)}
+.pages{display:grid;gap:8px;padding:8px;background:light-dark(#eee,#000)}
+.pages img{width:100%;height:auto;display:block;background:#fff;border-radius:4px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:var(--mut)}
+.bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px}
+#app{display:none}
+</style>
+</head>
+<body>
+<div id="lock">
+  <h1>Georgia Docs</h1>
+  <p>Raman &amp; Pranuthi's travel documents. Enter the passcode to unlock. Works offline after the first unlock.</p>
+  <form id="f" autocomplete="off">
+    <input id="pc" type="password" inputmode="text" placeholder="Passcode" aria-label="Passcode" required>
+    <label><input id="rem" type="checkbox" checked> Remember on this phone</label>
+    <button type="submit">Unlock</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+<div id="app">
+  <header><h1>Georgia trip documents</h1><p id="sub"></p></header>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let DATA=null;
+async function getBlob(){
+  const r=await fetch('data.bin',{cache:'no-cache'}).catch(()=>null);
+  if(r&&r.ok) return new Uint8Array(await r.arrayBuffer());
+  const c=await caches.match('data.bin'); if(c) return new Uint8Array(await c.arrayBuffer());
+  throw new Error('offline');
+}
+async function decrypt(bytes,pass){
+  const salt=bytes.slice(0,16),iv=bytes.slice(16,28),ct=bytes.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function render(d){
+  $('#sub').textContent=d.subtitle+' · updated '+d.updated;
+  $('#nav').innerHTML=d.sections.map((s,i)=>`<a href="#s${i}">${esc(s.title)}</a>`).join('');
+  let h=`<div class="quick">${d.quick.map(([k,v])=>`<div><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')}</div>`;
+  d.sections.forEach((s,i)=>{
+    h+=`<section id="s${i}"><h2>${esc(s.title)}</h2>`;
+    s.docs.forEach((doc,j)=>{
+      h+=`<details data-s="${i}" data-d="${j}"><summary><span><b>${esc(doc.name)}</b>${doc.sub?`<small>${esc(doc.sub)}</small>`:''}</span><em>${doc.pages.length} pg</em></summary><div class="acts"><button type="button" class="share">Share</button><button type="button" class="dl">Save images</button></div><div class="pages"></div></details>`;
+    });
+    h+='</section>';
+  });
+  h+=`<div class="bar"><span>Private: passports and IDs. Don't share the passcode.</span><button type="button" id="lockbtn">Lock</button></div>`;
+  $('#main').innerHTML=h;
+  $('#lock').style.display='none'; $('#app').style.display='block';
+}
+document.addEventListener('toggle',e=>{
+  const det=e.target; if(!det.matches||!det.matches('details')||!det.open) return;
+  const box=det.querySelector('.pages'); if(box.childElementCount) return;
+  const doc=DATA.sections[det.dataset.s].docs[det.dataset.d];
+  box.innerHTML=doc.pages.map((b,k)=>`<img alt="${esc(doc.name)} page ${k+1}" src="data:image/jpeg;base64,${b}">`).join('');
+},true);
+function files(det){
+  const doc=DATA.sections[det.dataset.s].docs[det.dataset.d];
+  return doc.pages.map((b64,i,a)=>{const b=atob(b64),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
+    const fn=doc.name.replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()+(a.length>1?' p'+(i+1):'')+'.jpg';
+    return new File([u],fn,{type:'image/jpeg'});});
+}
+function save(fs){fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();},i*400));}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='lockbtn'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();return;}
+  const b=e.target.closest('.acts button'); if(!b) return;
+  const fs=files(b.closest('details'));
+  if(b.classList.contains('share')&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});}catch(_){}}
+  else save(fs);
+});
+async function unlock(pass,remember){
+  $('#err').textContent='Unlocking…';
+  try{
+    DATA=await decrypt(await getBlob(),pass);
+    try{remember?localStorage.setItem('gd-pc',pass):localStorage.removeItem('gd-pc')}catch(_){}
+    $('#err').textContent=''; render(DATA);
+  }catch(err){
+    DATA=null; $('#err').textContent= err.message==='offline'?'No copy on this phone yet. Open once with internet.':'Wrong passcode.';
+    try{localStorage.removeItem('gd-pc')}catch(_){}
+  }
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();unlock($('#pc').value,$('#rem').checked);});
+let saved=null;try{saved=localStorage.getItem('gd-pc')}catch(_){}
+if(saved) unlock(saved,true);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
