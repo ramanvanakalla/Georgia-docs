@@ -287,7 +287,7 @@ function renderMoney(keepForm){const v=$('#v-money');
   const tot=spend.reduce((s,x)=>s+toGEL(x.amt,x.cur),0), cashVal=toGEL(W.USD,'USD')+W.GEL;
   const fx=list.filter(x=>x.cat==='Exchange'&&x.ramt>0), fxRate=fx.length?fx.reduce((s,x)=>s+x.ramt,0)/fx.reduce((s,x)=>s+x.amt,0):0;
   const last=LS.get('gd-synced',0), st=SYNC==='ok'?`<span class="sync ok">● Synced</span>`:`<span class="sync">● ${OUT.length?OUT.length+' waiting to sync · ':''}${last?'last synced '+new Date(last).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'offline'}</span>`;
-  let h=`<div class="sub">${[['log','Spend log'],['sum','Summary'],['conv','Converter']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
+  let h=`<div class="sub">${[['log','Spend log'],['sum','Summary']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
   if(!who){h+=`<div class="card" style="margin-top:16px"><b>Whose phone is this?</b><p class="muted small">So new expenses default to the right person.</p><div class="row"><button class="btn" data-who="Raman">Raman</button><button class="btn" data-who="Pranuthi">Pranuthi</button></div></div>`;v.innerHTML=h;return;}
   h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div><div class="soft"><div class="small muted">Cash on hand</div><div class="big" style="font-size:22px">$${Math.round(W.USD*100)/100} · ${gel(W.GEL)}</div><div class="small muted">worth ≈ ${inr(cashVal)}${fxRate?` · your rate $1 = ${fxRate.toFixed(2)} ₾`:''}</div></div></div>
   ${list.length?'':`<div class="card"><b>How to track cash</b><ol style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Log the dollars you carry: <b>Cash in · 800 USD</b>.</li><li>When you change money: <b>Exchange · 650 USD → received GEL</b>.</li><li>Log spends as usual; mark <b>Cash</b> or <b>Card</b>. Cash spends come off the right wallet.</li><li>ATM withdrawal: <b>Cash in · GEL</b>.</li></ol></div>`}<div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
@@ -309,11 +309,9 @@ function renderMoney(keepForm){const v=$('#v-money');
     const bars=(arr)=>`<div class="bars">${arr.map(([k,g])=>`<div><span>${esc(k)}</span><span>${gel(g)} · ${inr(g)}</span></div><i style="width:${tot?100*g/tot:0}%"></i>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>`;
     const days={};spend.forEach(x=>{days[x.date]=(days[x.date]||0)+toGEL(x.amt,x.cur)});
     h+=`<div class="card"><b>By category</b>${bars(by('cat'))}</div><div class="card"><b>Who paid</b>${bars(by('by'))}</div><div class="card"><b>Cash vs card</b>${bars(by('pay'))}</div>
-      <div class="card"><b>By day</b>${bars(Object.entries(days).sort())}</div><p class="muted small">Budget plan was about 4,270 ₾ for the trip (≈ ₹1.5L).</p>`;}
-  if(MSUB==='conv'){h+=`<div class="card"><b>Quick convert</b><div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="c-amt" inputmode="decimal" placeholder="0"></label>
-      <label class="f"><span>From</span><select id="c-from"><option>GEL</option><option>INR</option><option>USD</option></select></label></div><div id="c-out" class="big" style="margin-top:10px">—</div></div>
-      <div class="card"><b>Rates</b><div class="row" style="margin-top:8px"><label class="f"><span>1 ₾ GEL = ₹</span><input id="r-inr" inputmode="decimal" value="${r.inr}"></label><label class="f"><span>1 $ USD = ₾</span><input id="r-usd" inputmode="decimal" value="${r.usd}"></label></div>
-      <p class="muted small">Update the USD rate with what the exchange office actually gave you.</p></div>`;}
+      <div class="card"><b>By day</b>${bars(Object.entries(days).sort())}</div><p class="muted small">Budget plan was about 4,270 ₾ for the trip (≈ ₹1.5L).</p>
+      <div class="card"><b>Rates used for totals</b><div class="row" style="margin-top:8px"><label class="f"><span>1 ₾ GEL = ₹</span><input id="r-inr" inputmode="decimal" value="${r.inr}"></label><label class="f"><span>1 $ USD = ₾</span><input id="r-usd" inputmode="decimal" value="${r.usd}"></label></div>
+      <p class="muted small">The dollar rate updates itself when you log an Exchange.</p></div>`;}
   v.innerHTML=h;}
 function readSeg(id){const b=$(`#${id} button[aria-pressed=true]`);return b?b.textContent:''}
 
@@ -348,11 +346,8 @@ document.addEventListener('click',async e=>{const t=e.target;
 document.addEventListener('change',e=>{const c=e.target.closest('input[data-store]');if(c){const s=LS.get(c.dataset.store,{});s[c.dataset.id]=c.checked;LS.set(c.dataset.store,s);
   if($('#v-guide').classList.contains('on'))renderGuide(); }});
 document.addEventListener('input',e=>{const id=e.target.id;
-  if(id==='c-amt'||id==='c-from'){const a=parseFloat(($('#c-amt').value||'').replace(',','.'));const f=$('#c-from').value;if(!(a>0)){$('#c-out').textContent='—';return;}
-    const g=toGEL(a,f);$('#c-out').innerHTML=f==='INR'?gel(g):f==='USD'?`${gel(g)} <span class="muted small">· ${inr(g)}</span>`:inr(g);}
   if(id==='r-inr'||id==='r-usd'){const r=rates();const v=parseFloat(e.target.value);if(v>0){r[id==='r-inr'?'inr':'usd']=v;LS.set('gd-rates',r);}}});
-document.addEventListener('change',e=>{if(e.target.id==='m-cat'){const c=e.target.value;$('#m-xrow').style.display=c==='Exchange'?'':'none';$('#m-prow').style.display=NONSPEND(c)?'none':'';$('#m-amtl').textContent=c==='Exchange'?'Gave':c==='Cash in'?'Amount added':'Amount';if(c==='Exchange'||c==='Cash in')$('#m-cur').value='USD';}
-  if(e.target.id==='c-from')document.dispatchEvent(new Event('input',{bubbles:true})) ;});
+document.addEventListener('change',e=>{if(e.target.id==='m-cat'){const c=e.target.value;$('#m-xrow').style.display=c==='Exchange'?'':'none';$('#m-prow').style.display=NONSPEND(c)?'none':'';$('#m-amtl').textContent=c==='Exchange'?'Gave':c==='Cash in'?'Amount added':'Amount';if(c==='Exchange'||c==='Cash in')$('#m-cur').value='USD';}});
 
 /* ---------- unlock ---------- */
 async function unlock(pass,remember){$('#err').textContent='Unlocking…';
