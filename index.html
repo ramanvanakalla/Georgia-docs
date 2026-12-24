@@ -273,7 +273,6 @@ function renderDocs(){const v=$('#v-docs'); DSEL=DSEL||LS.get('gd-who',null)||'R
     if(!rows.length)return;
     h+=`<h2 class="sec" style="font-size:16px;margin:18px 0 8px">${esc(s.title)}</h2><div class="dl">${rows.map(([d,j])=>{const first=(d.details||[])[0];
       return `<button type="button" data-dopen="${i},${j}"><img alt="" src="data:image/jpeg;base64,${d.pages[0]}"><b>${esc(shortName(d.name))}<small>${first?esc(first[1]):esc(d.sub||'')}</small></b><span class="chev">›</span></button>`}).join('')}</div>`});
-  h+=`<details style="margin-top:18px"><summary class="muted small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Quick numbers (tap to copy) ▾</summary><div class="kvs">${D.quick.map(([k,x])=>kv(k,x)).join('')}</div></details>`;
   v.innerHTML=h;}
 let TT=null;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),1400);}
 async function copyText(v,el){try{await navigator.clipboard.writeText(v)}catch(_){const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove();}
