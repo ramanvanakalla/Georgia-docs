@@ -405,8 +405,8 @@ function renderDocs(){const v=$('#v-docs'); DSEL=DSEL||LS.get('gd-who',null)||'R
      ${(d.details||[]).length?`<div class="kvs">${d.details.slice(0,4).map(([k,x])=>kv(k,x)).join('')}</div>${d.details.length>4?`<details class="dmore"><summary>More (${d.details.length-4}) ${IC.chev}</summary><div class="kvs">${d.details.slice(4).map(([k,x])=>kv(k,x)).join('')}</div></details>`:''}`:(d.sub?`<p class="muted small">${esc(d.sub)}</p>`:'')}
      <button type="button" class="dprev" data-s="${i}" data-d="${j}" aria-label="Open full document"><img alt="" src="data:image/jpeg;base64,${d.pages[0]}"><span>${IC.expand}</span></button></div>`;
     return;}
-  const pp=[];D.docs.forEach(s=>s.docs.forEach(d=>{const o=ownerOf(d.name),f=(d.details||[]).find(([k])=>k==='Passport number');if(o&&f&&/passport/i.test(d.name))pp.push([o,f[1]])}));
-  let h=`${pp.length?`<div class="qchips">${pp.map(([o,n])=>`<button type="button" data-copy="${esc(n)}" aria-label="Copy ${esc(o)}'s passport number"><i>${esc(o)} · passport</i><b>${esc(n)}</b>${IC.copy}</button>`).join('')}</div>`:''}<div class="who" role="group" aria-label="Whose documents">${['Raman','Pranuthi'].map(p=>`<button type="button" data-dsel="${p}" aria-pressed="${DSEL===p}">${p}</button>`).join('')}</div>
+  const QF={'Passport number':'passport','Visa number':'US visa','e-Visa number':'e-Visa'},pp=[];D.docs.forEach(s=>s.docs.forEach(d=>{const o=ownerOf(d.name);if(!o)return;(d.details||[]).forEach(([k,v])=>{if(QF[k])pp.push([o+' · '+QF[k],v,QF[k]==='passport'?0:1,o==='Raman'?0:1])})}));pp.sort((x,y)=>x[2]-y[2]||x[3]-y[3]);
+  let h=`${pp.length?`<div class="qchips">${pp.map(([o,n])=>`<button type="button" data-copy="${esc(n)}" aria-label="Copy ${esc(o)} number"><i>${esc(o)}</i><b>${esc(n)}</b>${IC.copy}</button>`).join('')}</div>`:''}<div class="who" role="group" aria-label="Whose documents">${['Raman','Pranuthi'].map(p=>`<button type="button" data-dsel="${p}" aria-pressed="${DSEL===p}">${p}</button>`).join('')}</div>
 `;
   D.docs.forEach((s,i)=>{const rows=s.docs.map((d,j)=>[d,j]).filter(([d])=>{const o=ownerOf(d.name);return !o||o===DSEL});
     if(!rows.length)return;
