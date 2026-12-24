@@ -261,7 +261,7 @@ window.addEventListener('popstate',()=>{closeDoc(true);hideShow(true);});
 const CATS=['Food','Transport','Stay','Activities','Shopping','Other','Cash in','Exchange'];
 const NONSPEND=c=>c==='Cash in'||c==='Exchange';
 let EKEY=null, EXP=LS.get('gd-exp',{rows:{},seq:0}), OUT=LS.get('gd-out',[]), SYNC='';
-const rates=()=>LS.get('gd-rates',{inr:35.7,usd:2.65}); // 1 GEL = inr ₹ ; 1 USD = usd GEL
+const rates=()=>LS.get('gd-rates',{inr:35.7,usd:2.58}); // 1 GEL = inr ₹ ; 1 USD = usd GEL
 const toGEL=(a,c)=>{const r=rates();return c==='GEL'?a:c==='USD'?a*r.usd:a/r.inr};
 const inr=g=>'₹'+Math.round(g*rates().inr).toLocaleString('en-IN'), gel=g=>(Math.round(g*10)/10).toLocaleString('en-IN')+' ₾';
 async function encEvt(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},EKEY,new TextEncoder().encode(JSON.stringify(o))));const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return b64(u)}
