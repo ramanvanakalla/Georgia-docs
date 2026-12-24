@@ -4,196 +4,361 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Georgia Docs</title>
+<title>Georgia Trip</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6b1630">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Georgia Docs">
+<meta name="apple-mobile-web-app-title" content="Georgia Trip">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120b0e);--ink:light-dark(#1a1114,#f3ecee);--mut:light-dark(#5e5257,#b9adb2);--wine:#6b1630;--soft:light-dark(#f7eef1,#24141a);--line:light-dark(#eadde2,#33232a)}
-*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120b0e);--ink:light-dark(#1a1114,#f3ecee);--mut:light-dark(#5e5257,#b9adb2);--wine:#6b1630;--wine-t:light-dark(#6b1630,#f2b6c6);--soft:light-dark(#f7eef1,#24141a);--line:light-dark(#eadde2,#33232a);--card:light-dark(#fff,#1a1015);--ice:light-dark(#0d7fa3,#7fd3ea);--ok:light-dark(#1d7a4a,#6fd39d)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input{font:inherit}
-header{background:var(--wine);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 14px}
-header h1{margin:0;font-size:22px}
-header p{margin:2px 0 0;color:#f2d9e1;font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ice)}
+h1,h2,h3{line-height:1.15;margin:0}
+/* lock */
 #lock{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;background:var(--wine);color:#fff;text-align:center}
-#lock h1{margin:0 0 6px;font-size:26px}
-#lock p{margin:0 0 20px;color:#f2d9e1;font-size:14px;max-width:22em}
+#lock h1{font-size:28px;margin-bottom:6px}#lock p{margin:0 0 20px;color:#f2d9e1;font-size:14px;max-width:22em}
 #lock form{width:100%;max-width:320px;display:grid;gap:10px}
-#lock input[type=password]{width:100%;min-height:50px;border-radius:12px;border:0;padding:0 14px;font-size:18px;text-align:center}
+#lock input[type=password]{width:100%;min-height:50px;border-radius:12px;border:0;padding:0 14px;font-size:18px;text-align:center;color:#111;background:#fff}
 #lock label{font-size:14px;color:#f2d9e1;display:flex;gap:8px;align-items:center;justify-content:center}
 #lock button{min-height:50px;border:0;border-radius:12px;background:#fff;color:var(--wine);font-weight:700;font-size:17px}
 #err{color:#ffd1dc;min-height:1.4em;font-size:14px}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
-nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:flex;align-items:center}
-main{max-width:900px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 40px)}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:16px 0}
-.quick div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.quick i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
-.quick b{font-size:16px;user-select:all}
-section{scroll-margin-top:64px}
-h2{font-size:20px;margin:24px 0 10px}
-details{border:1px solid var(--line);border-radius:14px;margin:8px 0;overflow:hidden}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px}
-summary::-webkit-details-marker{display:none}
-summary b{display:block}summary small{display:block;color:var(--mut);font-size:13px}
-summary em{font-style:normal;font-size:12px;color:var(--wine);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
-details[open] summary{border-bottom:1px solid var(--line);background:var(--soft)}
-.acts{display:flex;gap:8px;padding:10px 8px 0;background:light-dark(#eee,#000)}
-.acts button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);font-weight:600;background:var(--bg);color:var(--ink)}
-.acts .share{background:var(--wine);color:#fff;border-color:var(--wine)}
-.pages{display:grid;gap:8px;padding:8px;background:light-dark(#eee,#000)}
-.pages img{width:100%;height:auto;display:block;background:#fff;border-radius:4px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:var(--mut)}
-.bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px}
-#app{display:none}
-.doc{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg);color:var(--ink);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px;cursor:pointer}
+/* shell */
+#app{display:none;min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom) + 72px)}
+header.top{background:var(--wine);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px}
+header.top h1{font-size:21px}header.top p{margin:2px 0 0;color:#f2d9e1;font-size:13px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{border:0;background:none;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mut);font-weight:600}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button[aria-current=page]{color:var(--wine-t)}
+main{max-width:900px;margin:0 auto;padding:0 16px 24px}
+.view{display:none}.view.on{display:block}
+.sub{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;margin:0 -16px}
+.sub button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;font-weight:500}
+.sub button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+h2.sec{font-size:20px;margin:22px 0 10px}
+.muted{color:var(--mut)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.soft{background:var(--soft);border-radius:14px;padding:12px 14px}
+.warn{border-inline-start:4px solid var(--ice);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.glance div{border-radius:14px;padding:12px 14px;background:var(--soft);border:1px solid var(--line)}
+.glance div.go{background:var(--wine);color:#fff;border-color:var(--wine)}
+.glance i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--wine-t)}.glance div.go i{color:#f2d9e1}
+.glance b{display:block;font-size:16px;margin:2px 0}.glance span{font-size:14px;color:var(--mut)}.glance div.go span{color:#f2d9e1}
+.pill{display:inline-block;background:var(--wine);color:#fff;border-radius:10px;padding:3px 10px;font-weight:600;font-size:14px}
+details.stop{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card)}
+details.stop summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+details.stop summary::-webkit-details-marker{display:none}
+details.stop summary b{font-size:16px}details.stop summary span{font-size:13px;color:var(--mut);flex:none}
+details.stop .in{padding:0 14px 12px}
+details.stop.skip summary b{text-decoration:line-through;opacity:.7}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 14px;font-size:15px;margin-top:8px}
+.facts div{border-top:1px dashed var(--line);padding-top:6px}.facts i{font-style:normal;display:block;font-size:12px;color:var(--mut);font-weight:600}
+.pics{display:inline-flex;min-height:40px;align-items:center;font-weight:600;font-size:14px;text-decoration:none}
+/* meals (from guide) */
+.mday{margin-top:18px}.mday h3{font-size:18px;margin-bottom:8px}.mday h3 span{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.meal .mt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
+.meal b{display:block;font-size:16px;margin-top:2px}.meal .where{font-size:13px;color:var(--mut)}.meal p{margin:6px 0 0;font-size:15px}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--wine-t)}
+.mtot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:12px}
+.mtot div{background:var(--wine);color:#fff;border-radius:14px;padding:12px 14px}.mtot b{display:block;font-size:22px}
+.lead{color:var(--mut)}
+/* checklist */
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--wine);flex:none;margin-top:1px}
+.chk input:checked+span{text-decoration:line-through;color:var(--mut)}
+.chk small{display:block;color:var(--mut);font-size:13px}
+.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.prog div{height:100%;background:var(--wine)}
+/* docs */
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}
+.quick div{background:var(--soft);border-radius:12px;padding:10px 12px}.quick i{display:block;font-style:normal;font-size:12px;color:var(--mut)}.quick b{font-size:16px;user-select:all}
+.doc{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;min-height:56px}
 .doc b{display:block}.doc small{display:block;color:var(--mut);font-size:13px}
-.doc em{font-style:normal;font-size:12px;color:var(--wine);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
-#viewer{position:fixed;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
-#viewer.on{display:flex}
+.doc em{font-style:normal;font-size:12px;color:var(--wine-t);background:var(--soft);border-radius:99px;padding:2px 8px;flex:none}
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}#viewer.on{display:flex}
 #vbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#111;color:#fff}
 #vbar b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#vbar button{min-height:40px;border-radius:10px;border:0;padding:0 12px;font-weight:600;background:#333;color:#fff}
-#vbar .share{background:var(--wine)}
+#vbar button{min-height:40px;border-radius:10px;border:0;padding:0 12px;font-weight:600;background:#333;color:#fff}#vbar .share{background:var(--wine)}
 #vpages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 0 calc(env(safe-area-inset-bottom) + 16px);touch-action:pan-x pan-y}
-#vinner{width:100%}
-#vpages img{display:block;width:100%;height:auto;margin:0 0 8px;background:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#vinner{width:100%}#vpages img{display:block;width:100%;height:auto;margin:0 0 8px;background:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #vzoom{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:8px}
 #vzoom button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#111;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+/* money */
+.big{font-size:28px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f{display:grid;gap:4px;flex:1;min-width:120px}.f span{font-size:12px;color:var(--mut);font-weight:600}
+.f input,.f select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;min-height:44px;border:0;background:var(--bg);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--wine);color:#fff}
+.btn{min-height:48px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700;padding:0 18px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.exp{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.exp button{border:0;background:none;text-align:left;flex:1;padding:0}
+.exp b{display:block}.exp small{color:var(--mut);font-size:13px}.exp .amt{text-align:right;font-weight:700;white-space:nowrap}
+.sync{font-size:12px;color:var(--mut)}.sync.ok{color:var(--ok)}
+.bars div{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}.bars i{display:block;height:6px;border-radius:99px;background:var(--wine);margin-top:3px}
+/* info */
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ct b{display:block}.ct small{color:var(--mut);font-size:13px}
+.ct .acts{display:flex;gap:6px;flex:none}.ct .acts a{min-width:44px;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--soft);text-decoration:none;font-size:20px}
+.ka{font-size:26px;line-height:1.35;font-weight:700}
+.show{position:fixed;inset:0;z-index:30;background:#fff;color:#111;display:none;flex-direction:column;justify-content:center;padding:28px;text-align:center}
+.show.on{display:flex}.show .ka{font-size:34px}.show p{color:#555}
+.show button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;min-height:44px;min-width:44px;border-radius:12px;border:0;background:#eee;font-size:20px}
+.today-h{margin:16px 0 4px;font-size:24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="lock">
-  <h1>Georgia Docs</h1>
-  <p>Raman &amp; Pranuthi's travel documents. Enter the passcode to unlock. Works offline after the first unlock.</p>
+  <h1>Georgia Trip</h1>
+  <p>Raman &amp; Pranuthi's trip app: plan, documents, money and contacts. Enter the passcode. Works offline after the first unlock.</p>
   <form id="f" autocomplete="off">
-    <input id="pc" type="password" inputmode="text" placeholder="Passcode" aria-label="Passcode" required>
+    <input id="pc" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="current-password" required>
     <label><input id="rem" type="checkbox" checked> Remember on this phone</label>
     <button type="submit">Unlock</button>
     <div id="err" role="alert"></div>
   </form>
 </div>
-<div id="viewer" role="dialog" aria-modal="true"><div id="vbar"><button type="button" id="vclose" aria-label="Close">✕</button><b id="vtitle"></b><button type="button" class="share" id="vshare">Share</button><button type="button" id="vsave">Save</button></div><div id="vpages"><div id="vinner"></div></div><div id="vzoom"><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button></div></div>
+
 <div id="app">
-  <header><h1>Georgia trip documents</h1><p id="sub"></p></header>
-  <nav id="nav"></nav>
-  <main id="main"></main>
+  <header class="top"><h1 id="htitle">Today</h1><p id="hsub"></p></header>
+  <main>
+    <section class="view" id="v-today"></section>
+    <section class="view" id="v-guide"></section>
+    <section class="view" id="v-docs"></section>
+    <section class="view" id="v-money"></section>
+    <section class="view" id="v-info"></section>
+  </main>
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Today</button>
+    <button data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Guide</button>
+    <button data-tab="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>Docs</button>
+    <button data-tab="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>Money</button>
+    <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Help</button>
+  </nav>
 </div>
+
+<div id="viewer" role="dialog" aria-modal="true"><div id="vbar"><button type="button" id="vclose" aria-label="Close">✕</button><b id="vtitle"></b><button type="button" class="share" id="vshare">Share</button><button type="button" id="vsave">Save</button></div><div id="vpages"><div id="vinner"></div></div><div id="vzoom"><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button></div></div>
+<div class="show" id="show" role="dialog" aria-modal="true"><button type="button" id="showx" aria-label="Close">✕</button><div id="showbody"></div></div>
+
 <script>
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DATA=null;
-async function getBlob(){
-  const r=await fetch('data.bin',{cache:'no-cache'}).catch(()=>null);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+let D=null, PASS=null;
+
+/* ---------- crypto ---------- */
+async function kdf(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function getBlob(){const r=await fetch('data.bin',{cache:'no-cache'}).catch(()=>null);
   if(r&&r.ok) return new Uint8Array(await r.arrayBuffer());
-  const c=await caches.match('data.bin'); if(c) return new Uint8Array(await c.arrayBuffer());
-  throw new Error('offline');
-}
-async function decrypt(bytes,pass){
-  const salt=bytes.slice(0,16),iv=bytes.slice(16,28),ct=bytes.slice(28);
-  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-function render(d){
-  $('#sub').textContent=d.subtitle+' · updated '+d.updated;
-  $('#nav').innerHTML=d.sections.map((s,i)=>`<a href="#s${i}">${esc(s.title)}</a>`).join('');
-  let h=`<div class="quick">${d.quick.map(([k,v])=>`<div><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')}</div>`;
-  d.sections.forEach((s,i)=>{
-    h+=`<section id="s${i}"><h2>${esc(s.title)}</h2>`;
-    s.docs.forEach((doc,j)=>{
-      h+=`<button type="button" class="doc" data-s="${i}" data-d="${j}"><span><b>${esc(doc.name)}</b>${doc.sub?`<small>${esc(doc.sub)}</small>`:''}</span><em>${doc.pages.length} pg</em></button>`;
-    });
-    h+='</section>';
-  });
-  h+=`<div class="bar"><span>Private: passports and IDs. Don't share the passcode.</span><button type="button" id="lockbtn">Lock</button></div>`;
-  $('#main').innerHTML=h;
-  $('#lock').style.display='none'; $('#app').style.display='block';
-}
+  const c=await caches.match('data.bin'); if(c) return new Uint8Array(await c.arrayBuffer()); throw new Error('offline');}
+async function openData(bytes,pass){const key=await kdf(pass,bytes.slice(0,16));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))));}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 
-function files(doc){
-  return doc.pages.map((b64,i,a)=>{const b=atob(b64),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
-    const fn=doc.name.replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()+(a.length>1?' p'+(i+1):'')+'.jpg';
-    return new File([u],fn,{type:'image/jpeg'});});
-}
-function save(fs){fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();},i*400));}
+/* ---------- dates (Georgia = UTC+4) ---------- */
+const DAYMAP={'2026-12-26':'dec-26','2026-12-27':'dec-27','2026-12-28':'dec-28','2026-12-29':'dec-29','2026-12-30':'dec-30','2026-12-31':'dec-31','2027-01-01':'jan-1'};
+const geoDate=(t=Date.now())=>new Date(t+4*3600e3).toISOString().slice(0,10);
 
-// ---- zoom: pinch, double-tap, +/- buttons. Zoom = wider content, native scrolling pans.
-let Z=1;
-function setZoom(z,cx,cy){
-  const v=$('#vpages'); z=Math.min(5,Math.max(1,z));
-  const r=v.getBoundingClientRect(); cx=cx??r.width/2; cy=cy??r.height/2;
-  const fx=(v.scrollLeft+cx)/Z, fy=(v.scrollTop+cy)/Z;
-  Z=z; $('#vinner').style.width=(100*Z)+'%';
-  v.scrollLeft=fx*Z-cx; v.scrollTop=fy*Z-cy;
-}
-(function(){
-  const v=document.getElementById('vpages'); let d0=0,z0=1,lastTap=0;
-  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  const mid=(t,r)=>[(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top];
-  v.addEventListener('touchstart',e=>{
-    if(e.touches.length===2){d0=dist(e.touches);z0=Z;e.preventDefault();}
-    else if(e.touches.length===1){const now=Date.now();
-      if(now-lastTap<300){const r=v.getBoundingClientRect(),t=e.touches[0];setZoom(Z>1.2?1:2.5,t.clientX-r.left,t.clientY-r.top);e.preventDefault();lastTap=0;}
-      else lastTap=now;}
-  },{passive:false});
-  v.addEventListener('touchmove',e=>{
-    if(e.touches.length===2&&d0){e.preventDefault();const r=v.getBoundingClientRect(),[cx,cy]=mid(e.touches,r);setZoom(z0*dist(e.touches)/d0,cx,cy);}
-  },{passive:false});
+/* ---------- tabs ---------- */
+const TITLES={today:'Today',guide:'Trip guide',docs:'Documents',money:'Money',info:'Contacts & help'};
+function tab(t){$$('.tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t)); $('#htitle').textContent=TITLES[t]; LS.set('gd-tab',t); scrollTo(0,0);
+  if(t==='money') renderMoney(); if(t==='today') renderToday();}
+
+/* ---------- guide ---------- */
+const G=()=>D.guide;
+function glance(id){const p=G().PLAN[id];return p?`<div class="grid glance">${p.map(([k,b,s])=>`<div${k==='Getting around'?' class="go"':''}><i>${esc(k)}</i><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>`:''}
+const cell=(k,v)=>v&&v!=='—'?`<div><i>${k}</i>${esc(v)}</div>`:'';
+function stopHTML(s){const q=G().Q[s.name];return `<details class="stop${s.skip?' skip':''}"><summary><b>${esc(s.name)}</b><span>${esc(s.time)}</span></summary><div class="in"><p style="margin:0">${esc(s.what)}</p><div class="facts">${cell('Cash',s.cash)}${cell('Rules and tips',s.rules)}${cell('Photo to try',s.photo)}${cell('Food',s.food)}</div>${q&&!s.skip?`<a class="pics" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">See winter photos ↗</a>`:''}</div></details>`}
+function dayHTML(d,open){return `<div class="row" style="margin-top:14px"><span class="pill">${esc(d.n)} · ${esc(d.date)}</span><span class="muted small">${esc(d.base)}</span></div>
+ <h2 style="font-size:22px;margin:10px 0 6px">${esc(d.title)}</h2><p style="margin:0">${esc(d.sum)}</p><p class="warn">${esc(d.warn)}</p>${glance(d.id)}
+ <h2 class="sec" style="font-size:17px">Stops</h2>${d.stops.map(stopHTML).join('')}`}
+function checklistHTML(groups,store){const s=LS.get(store,{});let n=0,t=0;
+  const h=groups.map(([h,l])=>`<h3 style="font-size:17px;margin:18px 0 4px">${esc(h)}</h3><div class="chk">${l.map(([id,tt,sub])=>{t++;if(s[id])n++;return `<label><input type="checkbox" data-store="${store}" data-id="${id}"${s[id]?' checked':''}><span>${esc(tt)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`}).join('')}</div>`).join('');
+  return `<p class="muted small" style="margin:8px 0 0">${n} of ${t} done · ticks saved on this phone</p><div class="prog"><div style="width:${t?100*n/t:0}%"></div></div>`+h}
+let GSUB='days', GDAY=null;
+function renderGuide(){const g=G(); const subs=[['days','Days'],['meals','Meal plan'],['basics','Basics'],['food','Food & words'],['todo','To-do'],['docl','Documents list'],['pack','Pack']];
+  let h=`<div class="sub">${subs.map(([k,t])=>`<button data-gsub="${k}" aria-pressed="${GSUB===k}">${t}</button>`).join('')}</div>`;
+  if(GSUB==='days'){GDAY=GDAY||DAYMAP[geoDate()]||'dec-26';
+    h+=`<div class="sub" style="top:61px;border-bottom:0">${g.days.map(d=>`<button data-gday="${d.id}" aria-pressed="${GDAY===d.id}">${esc(d.n)} · ${esc(d.date.split(', ')[1])}</button>`).join('')}</div>`;
+    h+=dayHTML(g.days.find(d=>d.id===GDAY));}
+  if(GSUB==='meals') h+=`<div style="margin-top:14px">${D.meals}</div>`;
+  if(GSUB==='basics') h+=`<div class="grid" style="margin-top:14px">${g.ess.map(([b,p])=>`<div class="soft"><b>${esc(b)}</b><p style="margin:4px 0 0;font-size:15px" class="muted">${esc(p)}</p></div>`).join('')}</div>`;
+  if(GSUB==='food') h+=`<div class="grid" style="margin-top:14px">${g.food.map(([t,l])=>`<div class="soft"><h3 style="font-size:17px;margin-bottom:6px">${esc(t)}</h3><ul style="margin:0;padding-left:18px">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+     <h2 class="sec">Ten words that help</h2><div class="grid">${g.phr.map(([a,b])=>`<div class="soft"><b style="font-size:18px">${esc(a)}</b><div class="muted small">${esc(b)}</div></div>`).join('')}</div>`;
+  if(GSUB==='todo') h+=checklistHTML(g.todos,'gd-todo');
+  if(GSUB==='docl') h+=checklistHTML(g.docs,'gd-docs');
+  if(GSUB==='pack') h+=checklistHTML(g.checks,'gd-checks');
+  $('#v-guide').innerHTML=h;}
+
+/* ---------- today ---------- */
+function renderToday(){const g=G(), today=geoDate(), id=DAYMAP[today]; let h='';
+  if(id){const d=g.days.find(x=>x.id===id); h+=`<p class="muted small" style="margin:14px 0 0">Georgia time · ${new Date(Date.now()+4*3600e3).toISOString().slice(11,16)}</p>`+dayHTML(d);}
+  else if(today<'2026-12-26'){const ms=Date.parse('2026-12-26T03:45:00+05:30')-Date.now(),hh=Math.max(0,Math.floor(ms/36e5)),cd=hh>=24?Math.floor(hh/24)+'d '+(hh%24)+'h':hh+' hours';
+    const t=LS.get('gd-todo',{}); const open=g.todos.flatMap(([,l])=>l).filter(([i])=>!t[i]);
+    h+=`<div class="card" style="margin-top:16px;background:var(--wine);color:#fff;border-color:var(--wine)"><div class="big">${cd} to go</div><div>until G9 497 · Bengaluru 03:45 on Dec 26 · be at the airport by 12:45am</div></div>
+    <h2 class="sec">Still to do (${open.length})</h2><div class="chk">${open.map(([id,tt,sub])=>`<label><input type="checkbox" data-store="gd-todo" data-id="${id}"><span>${esc(tt)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`).join('')||'<p class="muted">All done 🎉</p>'}</div>
+    <h2 class="sec">First day preview</h2>`+dayHTML(g.days[0]);}
+  else h+=`<div class="card" style="margin-top:16px"><div class="big">Welcome home 🧡</div><p class="muted">The trip is over. Everything is still here in Guide, Docs and Money.</p></div>`;
+  $('#v-today').innerHTML=h;}
+
+/* ---------- docs + viewer ---------- */
+function renderDocs(){let h=`<div class="quick">${D.quick.map(([k,v])=>`<div><i>${esc(k)}</i><b>${esc(v)}</b></div>`).join('')}</div>`;
+  D.docs.forEach((s,i)=>{h+=`<h2 class="sec">${esc(s.title)}</h2>`+s.docs.map((d,j)=>`<button type="button" class="doc" data-s="${i}" data-d="${j}"><span><b>${esc(d.name)}</b>${d.sub?`<small>${esc(d.sub)}</small>`:''}</span><em>${d.pages.length} pg</em></button>`).join('')});
+  $('#v-docs').innerHTML=h;}
+let Z=1,CUR=null;
+function setZoom(z,cx,cy){const v=$('#vpages');z=Math.min(5,Math.max(1,z));const r=v.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
+  const fx=(v.scrollLeft+cx)/Z,fy=(v.scrollTop+cy)/Z;Z=z;$('#vinner').style.width=(100*Z)+'%';v.scrollLeft=fx*Z-cx;v.scrollTop=fy*Z-cy;}
+(function(){const v=$('#vpages');let d0=0,z0=1,last=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  v.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=Z;e.preventDefault();}
+    else if(e.touches.length===1){const n=Date.now();if(n-last<300){const r=v.getBoundingClientRect(),t=e.touches[0];setZoom(Z>1.2?1:2.5,t.clientX-r.left,t.clientY-r.top);e.preventDefault();last=0;}else last=n;}},{passive:false});
+  v.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const r=v.getBoundingClientRect(),t=e.touches;
+    setZoom(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top);}},{passive:false});
   v.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;});
-  v.addEventListener('dblclick',e=>{const r=v.getBoundingClientRect();setZoom(Z>1.2?1:2.5,e.clientX-r.left,e.clientY-r.top);});
-  v.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=v.getBoundingClientRect();setZoom(Z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top);}},{passive:false});
-})();
-let CUR=null;
-function openDoc(doc){
-  CUR=doc; $('#vtitle').textContent=doc.name;
-  $('#vinner').innerHTML=doc.pages.map((b,k)=>`<img alt="${esc(doc.name)} page ${k+1}" src="data:image/jpeg;base64,${b}">`).join('');
-  setZoom(1); $('#vpages').scrollTop=0; $('#viewer').classList.add('on'); document.body.style.overflow='hidden';
-  history.pushState({v:1},'');
-  const v=$('#viewer'); if(v.requestFullscreen&&!document.fullscreenElement) v.requestFullscreen().catch(()=>{});
-}
-function closeDoc(fromPop){
-  if(!$('#viewer').classList.contains('on')) return;
-  $('#viewer').classList.remove('on'); $('#vinner').innerHTML=''; document.body.style.overflow=''; CUR=null;
-  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  if(!fromPop) history.back();
-}
-window.addEventListener('popstate',()=>closeDoc(true));
-document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && $('#viewer').classList.contains('on')) closeDoc(false); });
-document.addEventListener('click',async e=>{
-  if(e.target.id==='lockbtn'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();return;}
-  if(e.target.id==='vclose'){closeDoc(false);return;}
-  if(e.target.id==='zin'){setZoom(Z*1.5);return;}
-  if(e.target.id==='zout'){setZoom(Z/1.5);return;}
-  const card=e.target.closest('.doc'); if(card){openDoc(DATA.sections[card.dataset.s].docs[card.dataset.d]);return;}
-  if(e.target.id==='vshare'||e.target.id==='vsave'){
-    const fs=files(CUR);
-    if(e.target.id==='vshare'&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});}catch(_){}}
-    else save(fs);
-  }
-});
-async function unlock(pass,remember){
-  $('#err').textContent='Unlocking…';
-  try{
-    DATA=await decrypt(await getBlob(),pass);
+  v.addEventListener('dblclick',e=>{const r=v.getBoundingClientRect();setZoom(Z>1.2?1:2.5,e.clientX-r.left,e.clientY-r.top);});})();
+function openDoc(doc){CUR=doc;$('#vtitle').textContent=doc.name;$('#vinner').innerHTML=doc.pages.map((b,k)=>`<img alt="${esc(doc.name)} page ${k+1}" src="data:image/jpeg;base64,${b}">`).join('');
+  setZoom(1);$('#vpages').scrollTop=0;$('#viewer').classList.add('on');document.body.style.overflow='hidden';history.pushState({v:1},'');
+  const v=$('#viewer');if(v.requestFullscreen&&!document.fullscreenElement)v.requestFullscreen().catch(()=>{});}
+function closeDoc(fromPop){if(!$('#viewer').classList.contains('on'))return;$('#viewer').classList.remove('on');$('#vinner').innerHTML='';document.body.style.overflow='';CUR=null;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!fromPop)history.back();}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#viewer').classList.contains('on'))closeDoc(false);});
+function docFiles(doc){return doc.pages.map((b,i,a)=>new File([unb64(b)],doc.name.replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim()+(a.length>1?' p'+(i+1):'')+'.jpg',{type:'image/jpeg'}));}
+function saveFiles(fs){fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();},i*400));}
+
+/* ---------- info ---------- */
+const tel=n=>`tel:${n}`, wa=n=>`https://wa.me/${n.replace(/\D/g,'')}`;
+const fmtPhone=n=>n.startsWith('+995')?'+995 '+n.slice(4,7)+' '+n.slice(7,9)+' '+n.slice(9,11)+' '+n.slice(11):n.startsWith('+91')?'+91 '+n.slice(3,8)+' '+n.slice(8):n;
+let ISUB='contacts';
+function renderInfo(){const subs=[['contacts','Contacts'],['sos','Emergency'],['show','Show to driver'],['phr','Phrase cards']];
+  let h=`<div class="sub">${subs.map(([k,t])=>`<button data-isub="${k}" aria-pressed="${ISUB===k}">${t}</button>`).join('')}</div>`;
+  if(ISUB==='contacts') D.contacts.forEach(([g,l])=>{h+=`<h2 class="sec">${esc(g)}</h2>`+l.map(([n,s,p])=>`<div class="ct"><div><b>${esc(n)}</b><small>${esc(s?s+' · ':'')}${esc(fmtPhone(p))}</small></div><div class="acts"><a href="${tel(p)}" aria-label="Call ${esc(n)}">📞</a><a href="${wa(p)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(n)}">💬</a></div></div>`).join('')});
+  if(ISUB==='sos'){const e=D.emergency;
+    h+=`<div class="card" style="margin-top:16px;background:var(--wine);color:#fff;border-color:var(--wine)"><div class="small" style="color:#f2d9e1">Police · ambulance · fire</div><a href="tel:112" style="color:#fff;text-decoration:none" class="big">📞 112</a></div>`;
+    h+=e.lines.slice(1).map(([a,b])=>`<div class="ct"><div><b>${esc(a)}</b><small>${esc(b)}</small></div><div class="acts"><a href="tel:${b.replace(/[^\d+]/g,'')}">📞</a></div></div>`).join('');
+    h+=`<h2 class="sec">Travellers</h2>`+e.people.map(([a,b])=>`<div class="soft" style="margin:8px 0"><b>${esc(a)}</b><div class="small muted">${esc(b)}</div></div>`).join('');
+    h+=`<div class="soft" style="margin:8px 0"><b>Travel insurance</b><div class="small muted">${esc(e.policy)}</div></div><p class="muted small">Lost passport: call the Indian Embassy emergency line, report to police (112) for a report, then the embassy issues an Emergency Certificate.</p>`;}
+  if(ISUB==='show'){h+=`<p class="muted small" style="margin-top:14px">Tap a card to show it full screen to a taxi driver.</p>`+D.places.map(([n,ka,en],i)=>`<button type="button" class="doc" data-place="${i}"><span><b>${esc(n)}</b><small>${esc(en)}</small><span class="ka" style="font-size:18px;display:block">${esc(ka)}</span></span><em>Show</em></button>`).join('');}
+  if(ISUB==='phr'){h+=`<p class="muted small" style="margin-top:14px">Tap to show in big text. Georgian is best-effort; point and smile 🙂</p>`+D.phrases.map(([en,ka],i)=>`<button type="button" class="doc" data-phr="${i}"><span><b>${esc(en)}</b><span class="ka" style="font-size:18px;display:block">${esc(ka)}</span></span><em>Show</em></button>`).join('');}
+  $('#v-info').innerHTML=h;}
+function show(html){$('#showbody').innerHTML=html;$('#show').classList.add('on');history.pushState({s:1},'');}
+function hideShow(fromPop){if(!$('#show').classList.contains('on'))return;$('#show').classList.remove('on');if(!fromPop)history.back();}
+window.addEventListener('popstate',()=>{closeDoc(true);hideShow(true);});
+
+/* ---------- money + sync ---------- */
+const CATS=['Food','Transport','Stay','Activities','Shopping','Cash in','Other'];
+let EKEY=null, EXP=LS.get('gd-exp',{rows:{},seq:0}), OUT=LS.get('gd-out',[]), SYNC='';
+const rates=()=>LS.get('gd-rates',{inr:35.7,usd:2.65}); // 1 GEL = inr ₹ ; 1 USD = usd GEL
+const toGEL=(a,c)=>{const r=rates();return c==='GEL'?a:c==='USD'?a*r.usd:a/r.inr};
+const inr=g=>'₹'+Math.round(g*rates().inr).toLocaleString('en-IN'), gel=g=>(Math.round(g*10)/10).toLocaleString('en-IN')+' ₾';
+async function encEvt(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},EKEY,new TextEncoder().encode(JSON.stringify(o))));const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return b64(u)}
+async function decEvt(s){const u=unb64(s);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},EKEY,u.slice(12))))}
+function applyEvt(o){const cur=EXP.rows[o.id];if(!cur||cur.ts<=o.ts)EXP.rows[o.id]=o;}
+async function sync(){if(!EKEY||!D.sync)return;const {url,key}=D.sync,H={apikey:key,Authorization:'Bearer '+key};
+  try{ while(OUT.length){const r=await fetch(url+'/rest/v1/trip_expense_log',{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({payload:OUT[0]})});if(!r.ok)throw 0;OUT.shift();LS.set('gd-out',OUT);}
+    const r=await fetch(`${url}/rest/v1/trip_expense_log?select=seq,payload&seq=gt.${EXP.seq}&order=seq.asc&limit=1000`,{headers:H});if(!r.ok)throw 0;
+    for(const row of await r.json()){try{applyEvt(await decEvt(row.payload))}catch(_){}EXP.seq=Math.max(EXP.seq,row.seq);}
+    LS.set('gd-exp',EXP);SYNC='ok';LS.set('gd-synced',Date.now());}
+  catch(_){SYNC='off';}
+  if($('#v-money').classList.contains('on'))renderMoney(true);}
+async function saveExp(o){o.ts=Date.now();applyEvt(o);LS.set('gd-exp',EXP);OUT.push(await encEvt(o));LS.set('gd-out',OUT);renderMoney();sync();}
+let MSUB='log', EDIT=null;
+function whoAmI(){return LS.get('gd-who',null)}
+function renderMoney(keepForm){const v=$('#v-money');
+  if(keepForm&&v.querySelector('input:focus'))return; // don't disturb typing
+  const who=whoAmI(), r=rates();
+  const list=Object.values(EXP.rows).filter(x=>!x.del).sort((a,b)=>(b.date+b.t).localeCompare(a.date+a.t));
+  const spend=list.filter(x=>x.cat!=='Cash in'), cashIn=list.filter(x=>x.cat==='Cash in');
+  const tot=spend.reduce((s,x)=>s+toGEL(x.amt,x.cur),0), cashLeft=cashIn.reduce((s,x)=>s+toGEL(x.amt,x.cur),0)-spend.filter(x=>x.pay==='Cash').reduce((s,x)=>s+toGEL(x.amt,x.cur),0);
+  const last=LS.get('gd-synced',0), st=SYNC==='ok'?`<span class="sync ok">● Synced</span>`:`<span class="sync">● ${OUT.length?OUT.length+' waiting to sync · ':''}${last?'last synced '+new Date(last).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'offline'}</span>`;
+  let h=`<div class="sub">${[['log','Spend log'],['sum','Summary'],['conv','Converter']].map(([k,t])=>`<button data-msub="${k}" aria-pressed="${MSUB===k}">${t}</button>`).join('')}</div>`;
+  if(!who){h+=`<div class="card" style="margin-top:16px"><b>Whose phone is this?</b><p class="muted small">So new expenses default to the right person.</p><div class="row"><button class="btn" data-who="Raman">Raman</button><button class="btn" data-who="Pranuthi">Pranuthi</button></div></div>`;v.innerHTML=h;return;}
+  h+=`<div class="grid" style="margin-top:14px"><div class="soft"><div class="small muted">Spent</div><div class="big">${gel(tot)}</div><div class="small muted">${inr(tot)}</div></div><div class="soft"><div class="small muted">Cash left</div><div class="big">${gel(cashLeft)}</div><div class="small muted">add exchanges as "Cash in"</div></div></div><div class="row" style="justify-content:space-between;margin-top:8px">${st}<button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="sync">Sync now</button></div>`;
+  if(MSUB==='log'){const e=EDIT||{id:null,date:geoDate(),amt:'',cur:'GEL',cat:'Food',pay:'Card',by:who,note:''};
+    h+=`<div class="card"><b>${EDIT?'Edit expense':'Add expense'}</b>
+     <div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="m-amt" inputmode="decimal" value="${esc(e.amt)}" placeholder="0"></label>
+       <label class="f"><span>Currency</span><select id="m-cur">${['GEL','INR','USD'].map(c=>`<option${e.cur===c?' selected':''}>${c}</option>`).join('')}</select></label></div>
+     <div class="row" style="margin-top:8px"><label class="f"><span>Category</span><select id="m-cat">${CATS.map(c=>`<option${e.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
+       <label class="f"><span>Date</span><input id="m-date" type="date" value="${esc(e.date)}"></label></div>
+     <div class="row" style="margin-top:8px"><div class="f"><span>Paid with</span><div class="seg" id="m-pay">${['Cash','Card'].map(p=>`<button type="button" aria-pressed="${e.pay===p}">${p}</button>`).join('')}</div></div>
+       <div class="f"><span>Paid by</span><div class="seg" id="m-by">${['Raman','Pranuthi'].map(p=>`<button type="button" aria-pressed="${e.by===p}">${p}</button>`).join('')}</div></div></div>
+     <label class="f" style="margin-top:8px"><span>Note</span><input id="m-note" value="${esc(e.note)}" placeholder="e.g. khinkali at Pasanauri"></label>
+     <div class="row" style="margin-top:12px"><button class="btn" data-act="save" style="flex:1">${EDIT?'Save changes':'Add'}</button>${EDIT?`<button class="btn ghost" data-act="cancel">Cancel</button><button class="btn ghost" data-act="del" style="color:#c0392b">Delete</button>`:''}</div></div>`;
+    let lastDay='';h+=list.map(x=>{const d=x.date!==lastDay?`<h3 style="font-size:15px;margin:16px 0 0" class="muted">${new Date(x.date+'T12:00').toDateString().slice(0,10)}</h3>`:'';lastDay=x.date;
+      return d+`<div class="exp"><button data-edit="${x.id}"><b>${esc(x.note||x.cat)}</b><small>${esc(x.cat)} · ${esc(x.pay)} · ${esc(x.by)}</small></button><div class="amt">${x.cat==='Cash in'?'+':''}${x.amt} ${x.cur}<div class="small muted" style="font-weight:400">${x.cur==='INR'?gel(toGEL(x.amt,x.cur)):inr(toGEL(x.amt,x.cur))}</div></div></div>`}).join('')||'<p class="muted">No expenses yet.</p>';}
+  if(MSUB==='sum'){const by=(k)=>{const m={};spend.forEach(x=>{m[x[k]]=(m[x[k]]||0)+toGEL(x.amt,x.cur)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+    const bars=(arr)=>`<div class="bars">${arr.map(([k,g])=>`<div><span>${esc(k)}</span><span>${gel(g)} · ${inr(g)}</span></div><i style="width:${tot?100*g/tot:0}%"></i>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>`;
+    const days={};spend.forEach(x=>{days[x.date]=(days[x.date]||0)+toGEL(x.amt,x.cur)});
+    h+=`<div class="card"><b>By category</b>${bars(by('cat'))}</div><div class="card"><b>Who paid</b>${bars(by('by'))}</div><div class="card"><b>Cash vs card</b>${bars(by('pay'))}</div>
+      <div class="card"><b>By day</b>${bars(Object.entries(days).sort())}</div><p class="muted small">Budget plan was about 4,270 ₾ for the trip (≈ ₹1.5L).</p>`;}
+  if(MSUB==='conv'){h+=`<div class="card"><b>Quick convert</b><div class="row" style="margin-top:8px"><label class="f" style="flex:2"><span>Amount</span><input id="c-amt" inputmode="decimal" placeholder="0"></label>
+      <label class="f"><span>From</span><select id="c-from"><option>GEL</option><option>INR</option><option>USD</option></select></label></div><div id="c-out" class="big" style="margin-top:10px">—</div></div>
+      <div class="card"><b>Rates</b><div class="row" style="margin-top:8px"><label class="f"><span>1 ₾ GEL = ₹</span><input id="r-inr" inputmode="decimal" value="${r.inr}"></label><label class="f"><span>1 $ USD = ₾</span><input id="r-usd" inputmode="decimal" value="${r.usd}"></label></div>
+      <p class="muted small">Update the USD rate with what the exchange office actually gave you.</p></div>`;}
+  v.innerHTML=h;}
+function readSeg(id){const b=$(`#${id} button[aria-pressed=true]`);return b?b.textContent:''}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const t=e.target;
+  const tb=t.closest('.tabbar button');if(tb){tab(tb.dataset.tab);return;}
+  const gs=t.closest('[data-gsub]');if(gs){GSUB=gs.dataset.gsub;renderGuide();return;}
+  const gd=t.closest('[data-gday]');if(gd){GDAY=gd.dataset.gday;renderGuide();return;}
+  const is=t.closest('[data-isub]');if(is){ISUB=is.dataset.isub;renderInfo();return;}
+  const ms=t.closest('[data-msub]');if(ms){MSUB=ms.dataset.msub;renderMoney();return;}
+  const doc=t.closest('.doc[data-s]');if(doc){openDoc(D.docs[doc.dataset.s].docs[doc.dataset.d]);return;}
+  const pl=t.closest('[data-place]');if(pl){const [n,ka,en]=D.places[pl.dataset.place];show(`<p>Please take us here · გთხოვთ, წაგვიყვანეთ აქ:</p><div class="ka">${esc(ka)}</div><p style="font-size:20px">${esc(en)}</p>`);return;}
+  const ph=t.closest('[data-phr]');if(ph){const [en,ka]=D.phrases[ph.dataset.phr];show(`<div class="ka">${esc(ka)}</div><p style="font-size:20px">${esc(en)}</p>`);return;}
+  if(t.id==='showx'){hideShow(false);return;}
+  if(t.id==='vclose'){closeDoc(false);return;} if(t.id==='zin'){setZoom(Z*1.5);return;} if(t.id==='zout'){setZoom(Z/1.5);return;}
+  if(t.id==='vshare'||t.id==='vsave'){const fs=docFiles(CUR);if(t.id==='vshare'&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(_){}}else saveFiles(fs);return;}
+  const seg=t.closest('.seg button');if(seg){seg.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===seg));return;}
+  const w=t.closest('[data-who]');if(w){LS.set('gd-who',w.dataset.who);renderMoney();return;}
+  const ed=t.closest('[data-edit]');if(ed){EDIT={...EXP.rows[ed.dataset.edit]};renderMoney();scrollTo(0,0);return;}
+  const a=t.closest('[data-act]');if(a){const act=a.dataset.act;
+    if(act==='sync'){SYNC='';renderMoney();sync();}
+    if(act==='cancel'){EDIT=null;renderMoney();}
+    if(act==='del'&&EDIT&&confirm('Delete this expense on both phones?')){const o={...EDIT,del:true};EDIT=null;await saveExp(o);}
+    if(act==='save'){const amt=parseFloat(($('#m-amt').value||'').replace(',','.'));if(!(amt>0)){$('#m-amt').focus();return;}
+      const o={id:EDIT?.id||crypto.randomUUID(),t:EDIT?.t||new Date().toISOString(),date:$('#m-date').value||geoDate(),amt:Math.round(amt*100)/100,cur:$('#m-cur').value,cat:$('#m-cat').value,pay:readSeg('m-pay')||'Card',by:readSeg('m-by')||whoAmI(),note:$('#m-note').value.trim()};
+      EDIT=null;await saveExp(o);}
+    if(act==='lock'){try{localStorage.removeItem('gd-pc')}catch(_){}location.reload();}
+  }});
+document.addEventListener('change',e=>{const c=e.target.closest('input[data-store]');if(c){const s=LS.get(c.dataset.store,{});s[c.dataset.id]=c.checked;LS.set(c.dataset.store,s);
+  if($('#v-guide').classList.contains('on'))renderGuide(); }});
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='c-amt'||id==='c-from'){const a=parseFloat(($('#c-amt').value||'').replace(',','.'));const f=$('#c-from').value;if(!(a>0)){$('#c-out').textContent='—';return;}
+    const g=toGEL(a,f);$('#c-out').innerHTML=f==='INR'?gel(g):f==='USD'?`${gel(g)} <span class="muted small">· ${inr(g)}</span>`:inr(g);}
+  if(id==='r-inr'||id==='r-usd'){const r=rates();const v=parseFloat(e.target.value);if(v>0){r[id==='r-inr'?'inr':'usd']=v;LS.set('gd-rates',r);}}});
+document.addEventListener('change',e=>{if(e.target.id==='c-from')document.dispatchEvent(new Event('input',{bubbles:true})) ;});
+
+/* ---------- unlock ---------- */
+async function unlock(pass,remember){$('#err').textContent='Unlocking…';
+  try{D=await openData(await getBlob(),pass);PASS=pass;
     try{remember?localStorage.setItem('gd-pc',pass):localStorage.removeItem('gd-pc')}catch(_){}
-    $('#err').textContent=''; render(DATA);
-  }catch(err){
-    DATA=null; $('#err').textContent= err.message==='offline'?'No copy on this phone yet. Open once with internet.':'Wrong passcode.';
-    try{localStorage.removeItem('gd-pc')}catch(_){}
-  }
-}
+    EKEY=await kdf(pass,new TextEncoder().encode('georgia-trip-expenses-v1'));
+    $('#hsub').textContent='Raman & Pranuthi · Dec 26 – Jan 1 · updated '+D.updated;
+    renderGuide();renderDocs();renderInfo();
+    $('#v-info').insertAdjacentHTML('beforeend','');
+    $('#lock').style.display='none';$('#app').style.display='block';tab(LS.get('gd-tab','today'));
+    document.querySelector('main').insertAdjacentHTML('beforeend',`<p class="muted small" style="text-align:center;margin:24px 0 0">Private: passports and IDs inside. <button class="btn ghost" style="min-height:36px;padding:0 12px" data-act="lock">Lock app</button></p>`);
+    sync();setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+    addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  }catch(err){D=null;$('#err').textContent=err.message==='offline'?'No copy on this phone yet. Open once with internet.':'Wrong passcode.';try{localStorage.removeItem('gd-pc')}catch(_){}}}
 $('#f').addEventListener('submit',e=>{e.preventDefault();unlock($('#pc').value,$('#rem').checked);});
-let saved=null;try{saved=localStorage.getItem('gd-pc')}catch(_){}
-if(saved) unlock(saved,true);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let saved=null;try{saved=localStorage.getItem('gd-pc')}catch(_){} if(saved)unlock(saved,true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
