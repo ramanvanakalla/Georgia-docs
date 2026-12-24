@@ -1,4 +1,4 @@
-const CACHE = 'georgia-docs-v1';
+const CACHE = 'georgia-docs-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'data.bin'];
 
 self.addEventListener('install', e => {
