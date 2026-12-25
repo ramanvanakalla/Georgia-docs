@@ -399,7 +399,8 @@ function renderToday(){const g=G(), today=geoDate(), id=DAYMAP[today]; let h='';
     h+=glanceRows(d.id)+`<h3 class="lbl">Stops</h3>`+d.stops.map(stopHTML).join('')+peek(g.days[ix+1],'Tomorrow');
     const t=chkState('gd-todo');if(g.todos.flatMap(([,l])=>l).some(([i])=>!t[i]))h+=todoHTML();}
   else if(today<'2026-12-26'){const ms=Date.parse('2026-12-26T03:45:00+05:30')-Date.now(),hh=Math.max(0,Math.floor(ms/36e5)),mm=Math.max(0,Math.floor(ms/6e4)%60),cd=hh>=24?Math.floor(hh/24)+'d '+(hh%24)+'h':hh+'h '+mm+'m';
-    h+=`<div class="hero"><i>Flight G9 497 · Bengaluru 03:45, Dec 26</i><b>${cd} to go</b><small>Be at the airport by 00:45</small></div>`+todoHTML()+peek(g.days[0],'First day');}
+    const pk=chkState('gd-checks'),all=g.checks.flatMap(([,l])=>l),pn=all.filter(([i])=>pk[i]).length;
+    h+=`<div class="hero"><i>Flight G9 497 · Bengaluru 03:45, Dec 26</i><b>${cd} to go</b><small>Leave home by 11:15 pm · airport by 00:30</small></div><button type="button" class="peek" data-gopack><i>Packing</i><b>${pn}/${all.length} packed</b><span class="prog" style="width:60px;margin:0"><span style="display:block;height:100%;background:var(--wine);width:${all.length?100*pn/all.length:0}%"></span></span>${IC.right}</button>`+todoHTML()+peek(g.days[0],'First day');}
   else h+=`<div class="hero"><b>Welcome home 🧡</b><small>Everything is still in Guide, Docs and Money.</small></div>`;
   $('#v-today').innerHTML=h;}
 
@@ -605,6 +606,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   const is=t.closest('[data-isub]');if(is){ISUB=is.dataset.isub;renderInfo();return;}
   const ms=t.closest('[data-msub]');if(ms){MSUB=ms.dataset.msub;renderMoney();return;}
   const sv=t.closest('[data-sumv]');if(sv){SUMV=sv.dataset.sumv;renderMoney();return;}
+  if(t.closest('[data-gopack]')){GSUB='pack';tab('guide');renderGuide();return;}
   const gdy=t.closest('[data-goday]');if(gdy){GSUB='days';GDAY=gdy.dataset.goday;tab('guide');renderGuide();return;}
   const dsel=t.closest('[data-dsel]');if(dsel){DSEL=dsel.dataset.dsel;renderDocs();return;}
   const dop=t.closest('[data-dopen]');if(dop){DOPEN=dop.dataset.dopen.split(',').map(Number);renderDocs();scrollTo(0,0);history.pushState({d:1},'');return;}
