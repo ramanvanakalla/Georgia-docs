@@ -388,7 +388,7 @@ function todoHTML(){const g=G(),t=chkState('gd-todo'),all=g.todos.flatMap(([,l])
   if(!all.length)return '';
   const row=([id,tt,sub],c)=>`<label><input type="checkbox" data-store="gd-todo" data-id="${id}"${c?' checked':''}><span>${esc(tt)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`;
   const shown=TODO_ALL?open:open.slice(0,3);
-  return `<div class="sech"><h3 class="lbl">To do</h3><span class="muted small">${done.length}/${all.length}</span></div><div class="chk">${shown.map(x=>row(x,0)).join('')||'<p class="muted small">All done 🎉</p>'}</div>
+  return `<div class="sech"><h3 class="lbl">Trip to-dos</h3><span class="muted small">${done.length}/${all.length}</span></div><div class="chk">${shown.map(x=>row(x,0)).join('')||'<p class="muted small">All done 🎉</p>'}</div>
    ${open.length>3?`<button type="button" class="more" data-act="todo-all">${TODO_ALL?'Show less':'+'+(open.length-3)+' more'}</button>`:''}
    ${done.length?`<button type="button" class="more" data-act="todo-done">Done (${done.length}) ${TODO_DONE?'▴':'▾'}</button>${TODO_DONE?`<div class="chk">${done.map(x=>row(x,1)).join('')}</div>`:''}`:''}`}
 function peek(d,label){return d?`<button type="button" class="peek" data-goday="${d.id}"><i>${label}</i><b>${esc(d.n)} · ${esc(d.title)}</b>${IC.right}</button>`:''}
