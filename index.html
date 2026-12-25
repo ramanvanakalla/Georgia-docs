@@ -272,6 +272,7 @@ details.dmore summary{list-style:none;display:flex;align-items:center;gap:4px;mi
 .ib.pri{background:var(--wine);color:#fff}
 #cfged{z-index:90}
 [hidden]{display:none!important}
+.pk .okc{color:#1e8e3e;font-weight:700}.pk .chk{padding-bottom:6px}
 </style>
 </head>
 <body>
@@ -362,9 +363,10 @@ function dayHTML(d){return `<p class="dbase">${esc(d.base)}</p><h2 class="dtitle
  ${glanceRows(d.id)}<h3 class="lbl">Stops</h3>${d.stops.map(stopHTML).join('')}`}
 function chkState(store){const s={...LS.get(store,{})};Object.values(EXP.rows).forEach(r=>{if(r.cat==='_chk'&&r.id.startsWith('chk:'+store+':'))s[r.id.slice(store.length+5)]=r.note==='1';});return s;}
 async function setChk(store,id,v){const s=LS.get(store,{});s[id]=v;LS.set(store,s);if(EKEY)await saveExp({id:'chk:'+store+':'+id,t:'',date:'',amt:0,cur:'GEL',cat:'_chk',pay:'',by:whoAmI()||'',note:v?'1':'0'});}
-function checklistHTML(groups,store){const s=chkState(store);let n=0,t=0;
-  const h=groups.map(([hh,l])=>`<h3 class="lbl">${esc(hh)}</h3><div class="chk">${l.map(([id,tt,sub])=>{t++;if(s[id])n++;return `<label><input type="checkbox" data-store="${store}" data-id="${id}"${s[id]?' checked':''}><span>${esc(tt)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`}).join('')}</div>`).join('');
-  return `<div class="progrow"><div class="prog"><div style="width:${t?100*n/t:0}%"></div></div><span>${n}/${t}</span></div>`+h}
+function checklistHTML(groups,store){const s=chkState(store);let N=0,T=0;
+  const h=groups.map(([hh,l],gi)=>{const n=l.filter(([id])=>s[id]).length;N+=n;T+=l.length;const k='pk'+gi,st=LS.get('gd-acc',{})[k];const open=st===undefined?n<l.length:st;
+    return `<details class="acc pk" data-acc="${k}"${open?' open':''}><summary><b>${esc(hh)}</b><span class="${n===l.length?'okc':''}">${n===l.length?'✓ ':''}${n}/${l.length}</span>${IC.chev}</summary><div class="chk">${l.map(([id,tt,sub])=>`<label><input type="checkbox" data-store="${store}" data-id="${id}"${s[id]?' checked':''}><span>${esc(tt)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`).join('')}</div></details>`}).join('');
+  return `<div class="progrow"><div class="prog"><div style="width:${T?100*N/T:0}%"></div></div><span>${N}/${T} packed</span></div>`+h}
 function renderGuide(){const g=G();if(!['days','info','pack'].includes(GSUB))GSUB='days';
   let h=`<div class="stick">${segc('data-gsub',GSUB,[['days','Days'],['info','Info'],['pack','Pack']])}`;
   if(GSUB==='days'){GDAY=GDAY||DAYMAP[geoDate()]||'dec-26';

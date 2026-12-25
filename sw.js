@@ -1,4 +1,4 @@
-const CACHE = 'georgia-trip-v25';
+const CACHE = 'georgia-trip-v26';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'data.bin'];
 
 self.addEventListener('install', e => {
